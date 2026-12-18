@@ -43,6 +43,19 @@ def build():
             "-nostdlib", "-O0", "-c", c, "-o", obj)
         objs.append(obj)
     run(tool("ld.lld"), "-m", "elf_i386", "-nostdlib", "-T", ROOT / "source/link.ld", "-o", KERNEL, *objs)
+    build_boot_image()
+
+
+def build_boot_image():
+    stage2 = OUT / "stage2.bin"
+    run(tool("nasm"), "-f", "bin", ROOT / "source/boot/stage2.asm", "-o", stage2)
+    code = stage2.read_bytes()
+    sectors = -(-len(code) // 512)
+    stage1 = OUT / "stage1.bin"
+    run(tool("nasm"), "-f", "bin", f"-dSTAGE2_SECTORS={sectors}", ROOT / "source/boot/stage1.asm", "-o", stage1)
+    if stage1.stat().st_size != 512:
+        sys.exit("stage1.bin must be exactly 512 bytes")
+    (OUT / "boot.img").write_bytes(stage1.read_bytes() + code.ljust(sectors * 512, b"\0"))
 
 
 def ensure_data_image():

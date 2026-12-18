@@ -76,7 +76,7 @@
 
 ## feat: own bootloader
 
-- [ ] feat: add a stage 1 boot sector that loads stage 2
+- [x] feat: add a stage 1 boot sector that loads stage 2
   - Do: `source/boot/stage1.asm`, assembled with `nasm -f bin`, exactly 512 bytes ending in `0x55AA`. Set segments and stack, keep the BIOS boot drive from `DL`, check `int 13h` extensions (`AH=41h`), read stage 2 with `AH=42h`, print messages with `int 10h`, print an error and halt on read failure. `build.py` builds `build/boot.img` from stage 1 and a stage 2 placeholder that prints `stage 2` and halts. `python build.py run` still uses `-kernel` for now. Verify by hand with `qemu-system-i386 -drive file=build/boot.img,format=raw` and a VGA dump.
   - Done when: `build/boot.img` shows the stage 2 message in QEMU.
   - Check: `python build.py build`
