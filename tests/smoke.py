@@ -70,15 +70,78 @@ def run_command(mon, text, expect):
     return mon.wait_for(expect, exact=True)
 
 
-def main():
-    build.build()
+def boot(data):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     proc = subprocess.Popen(build.qemu_cmd("-display", "none", "-no-reboot",
-                                           "-monitor", f"tcp:127.0.0.1:{port},server,nowait"))
+                                           "-monitor", f"tcp:127.0.0.1:{port},server,nowait", data=data))
+    return proc, Monitor(port)
+
+
+def check_disk():
+    image = build.OUT / "test-data.img"
+    image.write_bytes(bytes(build.DATA_SIZE))
+    for data, expect in ((image, "disk: 2048 sectors"), (False, "disk: not found")):
+        proc, mon = boot(data)
+        try:
+            mon.wait_for(expect)
+            mon.wait_for("$>")
+        finally:
+            proc.kill()
+            proc.wait()
+    image.unlink()
+
+
+def check_persistence():
+    image = build.OUT / "test-data.img"
+    image.write_bytes(bytes(build.DATA_SIZE))
+    proc, mon = boot(image)
     try:
-        mon = Monitor(port)
+        mon.wait_for("disk: no valid snapshot")
+        mon.wait_for("$>")
+        run_command(mon, "mkdir keep", "/ $>")
+        run_command(mon, "echo saved > keep/f", "/ $>")
+        run_command(mon, "rm /home/hell.txt", "/ $>")
+    finally:
+        proc.kill()
+        proc.wait()
+
+    proc, mon = boot(image)
+    try:
+        mon.wait_for("disk: snapshot loaded")
+        mon.wait_for("$>")
+        run_command(mon, "cat keep/f", "saved")
+        lines = run_command(mon, "ls /home", "/ $>")
+        assert not any(l.strip() == "hell.txt" for l in lines), "rm was not persisted"
+    finally:
+        proc.kill()
+        proc.wait()
+
+    data = bytearray(image.read_bytes())
+    data[600] ^= 0xFF
+    image.write_bytes(data)
+    proc, mon = boot(image)
+    try:
+        mon.wait_for("disk: no valid snapshot")
+        mon.wait_for("$>")
+        lines = run_command(mon, "ls /", "home/")
+        assert not any(l.strip() == "keep/" for l in lines), "corrupt image kept old tree"
+        run_command(mon, "cat /home/hell.txt", "From Nikita Berezhnyj :)")
+    finally:
+        proc.kill()
+        proc.wait()
+    image.unlink()
+
+
+def main():
+    build.build()
+    check_disk()
+    check_persistence()
+    image = build.OUT / "test-data.img"
+    image.write_bytes(bytes(build.DATA_SIZE))
+    proc, mon = boot(image)
+    try:
         lines = mon.wait_for("$>")
         assert any("Welcome to BareOS" in l for l in lines), "banner missing"
 
