@@ -12,31 +12,32 @@ The primary goal of this project is to serve as an educational resource for unde
 
 ## Requirements
 
-Works on Windows and Linux. Needed: Python 3, NASM, Clang with LLD, QEMU.
+Works on Windows and Linux. Needed: CMake 3.21+, Ninja, NASM, Clang with LLD, QEMU. Python 3 is used only by the tests.
 
 Windows (PowerShell):
 
 ```powershell
-winget install NASM.NASM LLVM.LLVM SoftwareFreedomConservancy.QEMU
+winget install Kitware.CMake Ninja-build.Ninja NASM.NASM LLVM.LLVM SoftwareFreedomConservancy.QEMU Python.Python.3.12
 ```
 
 Linux (Debian/Ubuntu):
 
 ```bash
-sudo apt install nasm clang lld qemu-system-x86 python3
+sudo apt install cmake ninja-build nasm clang lld qemu-system-x86 qemu-utils python3
 ```
 
 ## Usage
 
 ```bash
 git clone https://github.com/NikitaBerezhnyj/BareOS.git
-python build.py build   # build/boot.img (bootloader + kernel)
-python build.py run     # build and start in QEMU (default)
-python build.py clean   # remove build output, keep build/data.img
-python tests/smoke.py   # end-to-end test through QEMU
+cmake --preset default                      # configure into build/
+cmake --build --preset default              # build/boot.img (bootloader + kernel)
+cmake --build build --target run            # build and start in QEMU
+ctest --preset default                      # end-to-end test through QEMU
+cmake --build build --target clean          # remove build output, keep build/data.img
 ```
 
-On Windows the script also looks for LLVM and QEMU in their default `Program Files` folders, so PATH changes are not required.
+CMake also looks for LLVM, NASM and QEMU in their default `Program Files` folders on Windows, so PATH changes are not required.
 
 ## Boot flow
 

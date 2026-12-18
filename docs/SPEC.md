@@ -11,8 +11,8 @@ A simple but working 32-bit x86 operating system for learning, written from scra
 - **calc**: integers, `+ - * /`, multiplication and division bind tighter, a leading minus is allowed, no parentheses, division by zero prints an error.
 - **File system (ramfs)**: tree of directories and files in a static pool of 128 nodes. Names up to 31 characters, file content up to 1024 bytes, no spaces in names. Paths absolute or relative with `.` and `..`. A full pool or an oversized file is a shell error, never a crash. First boot seeds `/home/hell.txt`.
 - **Persistence**: the whole ramfs is stored as one snapshot in `build/data.img`, attached to QEMU as the second IDE drive (primary bus, slave). The snapshot is written after every successful change (`mkdir`, `rmdir`, `touch`, `rm`, `echo >`, `echo >>`). It has a magic, a version and a checksum. On boot a valid snapshot is loaded; a blank or corrupt disk gives the seeded tree, which is written back. With no data disk the OS runs memory-only and says so at boot. A failed write prints `error: cannot save to disk` and the shell keeps working.
-- **Build and run**: `python build.py build|run|clean`, identical on Windows and Linux. `build.py` creates `build/boot.img` (bootloader + kernel) and `build/data.img` (1 MiB, created once, never overwritten, kept by `clean`).
-- **Smoke test**: `python tests/smoke.py` boots QEMU headless, types commands through the QEMU monitor (`sendkey`) and checks the VGA text buffer (`pmemsave 0xb8000`). Covers boot, each command group, persistence across two boots and power-off.
+- **Build and run**: CMake with Ninja, identical on Windows and Linux (`CMakePresets.json`). The build creates `build/boot.img` (bootloader + kernel) and `build/data.img` (1 MiB, created once, never overwritten, kept by `clean`). `run` starts QEMU with both.
+- **Smoke test**: `ctest` runs `tests/smoke.py`, which boots QEMU headless, types commands through the QEMU monitor (`sendkey`) and checks the VGA text buffer (`pmemsave 0xb8000`). Covers boot, each command group, persistence across two boots and power-off.
 
 ## Out of scope
 - Processes, scheduler, userspace, system calls, paging and virtual memory, dynamic memory allocation, networking, graphics modes, USB, 64-bit mode, timers.
@@ -23,8 +23,8 @@ A simple but working 32-bit x86 operating system for learning, written from scra
 
 ## Technical decisions
 - Languages and tools: C (clang, `i686-elf` target, lld) and NASM. Python 3 for the build script and tests. QEMU 8+ for running. See docs/adr/ for the bootloader and persistence decisions.
-- Build tool is `build.py` for now. Moving to CMake or Makefile is an open decision to revisit once everything else works; do not do it in this round.
+- Build tool is CMake (Ninja). `build.py` was dropped: Make needs shell tools on Windows, and CMake can assemble the images with NASM `incbin` and `qemu-img`. Python stays only for the tests, because they need sockets and text parsing, which CMake cannot do.
 - The kernel keeps its own GDT and does not depend on what the loader set up.
 
 ## Current state
-Kernel of about 1100 lines in header-only C files built by `build.py` (Windows verified). Boots in QEMU, shows a banner and a shell with `help`, `clear`, `echo`, `calc`, `color`, `reboot`, `shutdown`. Keyboard is polled. Directory and file commands only print placeholder text; `file_manager.h` and `save_manager.h` are stubs. Known bugs: `strlength` reads `ch[1]` of an empty string, `strEql` stores length in `uint8`, `color` without an argument reads past the string, `calc` ignores precedence, `printInt` breaks on the minimum int, `shutdown` only halts. No stack was set up before the first commit of this plan (fixed). No tests.
+All features above are implemented and covered by the smoke test. Tested on Windows only; the Linux path has not been run. Not built: saving the shell's current directory (it is `/` after every boot), recovery from a write interrupted between snapshot payload and header (the OS boots the default tree).
