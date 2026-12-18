@@ -29,6 +29,7 @@ int fs_child(int dir, int index);
 const char *fs_name(int node);
 int fs_is_dir(int node);
 int fs_cwd(void);
+int fs_path(char *buf, int cap);
 int fs_chdir(const char *path);
 
 #endif

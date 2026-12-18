@@ -219,6 +219,25 @@ int fs_cwd(void)
     return cwd;
 }
 
+int fs_path(char *buf, int cap)
+{
+    int chain[FS_MAX_NODES];
+    int depth = 0;
+    for (int n = cwd; n != 0; n = nodes[n].parent)
+        chain[depth++] = n;
+    int len = 0;
+    if (depth == 0 && cap > 1)
+        buf[len++] = '/';
+    while (depth-- > 0)
+    {
+        buf[len++] = '/';
+        for (const char *c = nodes[chain[depth]].name; *c && len < cap - 1; c++)
+            buf[len++] = *c;
+    }
+    buf[len] = 0;
+    return len;
+}
+
 int fs_chdir(const char *path)
 {
     int node = fs_resolve(path);

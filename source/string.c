@@ -16,17 +16,23 @@ uint8 strEql(string ch1, string ch2)
     return ch1[i] == ch2[i];
 }
 
-uint8 cmdEql(string cmd, string input)
+int tokenize(string line, string argv[], int max)
 {
-    uint8 i = 0;
-    while (input[i] != ' ' && input[i] != 0)
+    int argc = 0;
+    while (argc < max)
     {
-        if (input[i] != cmd[i])
-            return 0;
-        i++;
+        while (*line == ' ')
+            line++;
+        if (!*line)
+            break;
+        int quoted = *line == '"';
+        if (quoted)
+            line++;
+        argv[argc++] = line;
+        while (*line && (quoted ? *line != '"' : *line != ' '))
+            line++;
+        if (*line)
+            *line++ = 0;
     }
-    if (cmd[i] == 0)
-        return 1;
-    else
-        return 0;
+    return argc;
 }

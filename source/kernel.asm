@@ -7,7 +7,7 @@ section .text
     
 global start
 extern main
-global shutdown
+global poweroff
 global reboot
 global isrTable
 extern exceptionHandler
@@ -20,7 +20,7 @@ start:
     call main       ; Call the main function in C
     hlt             ; Halt the CPU
 
-shutdown:
+poweroff:
     cli
     mov dx, 0x604
     mov ax, 0x2000
