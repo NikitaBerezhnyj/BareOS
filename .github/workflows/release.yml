@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Read version
         id: version
@@ -35,6 +37,21 @@ jobs:
           truncate -s 1M dist/data.img
           cd dist && sha256sum boot.img data.img > SHA256SUMS
 
+      - name: Write release notes
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          cp .github/release-notes.md "$RUNNER_TEMP/notes.md"
+          previous=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            {
+              printf '\n## Changes\n\n'
+              git log --no-merges --pretty='- %s' "$previous..HEAD"
+              printf '\n**Full Changelog**: https://github.com/%s/compare/%s...v%s\n' "$GITHUB_REPOSITORY" "$previous" "$VERSION"
+            } >> "$RUNNER_TEMP/notes.md"
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
       - uses: actions/upload-artifact@v4
         with:
           name: bareos-${{ steps.version.outputs.value }}
@@ -49,5 +66,4 @@ jobs:
           gh release create "v$VERSION" dist/* \
             --target "$GITHUB_SHA" \
             --title "BareOS $VERSION" \
-            --notes-file .github/release-notes.md \
-            --generate-notes
+            --notes-file "$RUNNER_TEMP/notes.md"
