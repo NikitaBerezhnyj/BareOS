@@ -44,7 +44,7 @@
 ## feat: in-memory file system
 
 - [x] feat: add the ramfs core
-  - Do: `include/fs.h` and `source/fs.c`. Static pool of 128 nodes, names up to 31 characters without spaces, file content up to 1024 bytes. Operations: resolve a path (absolute or relative, `.`, `..`), create file, create directory, remove file, remove directory (must be empty), read, write with truncate or append, list children, current directory. Return error codes (not found, exists, not a directory, is a directory, not empty, name too long, no space, file too large). At boot create `/home/hell.txt` with the text of `bareos/home/hell.txt`. No allocator, no libc.
+  - Do: `include/fs.h` and `source/fs.c`. Static pool of 128 nodes, names up to 31 characters without spaces, file content up to 1024 bytes. Operations: resolve a path (absolute or relative, `.`, `..`), create file, create directory, remove file, remove directory (must be empty), read, write with truncate or append, list children, current directory. Return error codes (not found, exists, not a directory, is a directory, not empty, name too long, no space, file too large). At boot create `/home/helol.txt` with the text of `bareos/home/hello.txt`. No allocator, no libc.
   - Done when: it builds with no warnings; nothing uses it yet.
   - Check: `python build.py build`
 
@@ -85,6 +85,6 @@
   - Done when: the whole smoke test passes when booting from `build/boot.img`.
   - Check: `python tests/smoke.py`
 - [x] chore: remove GRUB and Multiboot leftovers
-  - Do: delete the Multiboot header and `-kernel` path, the `iso` command, `bareos/` (including `grub/grub.cfg`, `hell.txt`, `setting.bin`) and every mention of GRUB, xorriso and ISO. Update README: tools, `build.py` commands, boot flow, shell commands, limits, data image, and the real-hardware note from docs/SPEC.md.
+  - Do: delete the Multiboot header and `-kernel` path, the `iso` command, `bareos/` (including `grub/grub.cfg`, `hello.txt`, `setting.bin`) and every mention of GRUB, xorriso and ISO. Update README: tools, `build.py` commands, boot flow, shell commands, limits, data image, and the real-hardware note from docs/SPEC.md.
   - Done when: nothing in the repository refers to GRUB or Multiboot and the smoke test passes.
   - Check: `python tests/smoke.py`
