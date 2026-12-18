@@ -11,6 +11,8 @@ global shutdown
 global reboot
 global isrTable
 extern exceptionHandler
+extern keyboardIrq
+global irq1
 
 start:
     cli             ; Clear interrupts
@@ -39,6 +41,12 @@ isrCommon:
     cli
     hlt
     jmp .halt
+
+irq1:
+    pusha
+    call keyboardIrq
+    popa
+    iretd
 
 %macro isr 1
 isr%1:

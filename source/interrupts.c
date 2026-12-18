@@ -25,9 +25,10 @@ typedef struct
 } ExceptionFrame;
 
 extern uint32 isrTable[32];
+extern void irq1();
 
 static uint64 gdt[3] = {0, 0x00CF9A000000FFFFULL, 0x00CF92000000FFFFULL};
-static IdtGate idt[32];
+static IdtGate idt[0x22];
 
 static const string names[32] = {
     "Divide Error", "Debug", "NMI", "Breakpoint", "Overflow", "Bound Range Exceeded",
@@ -86,8 +87,16 @@ static void initPic()
     outportb(0xA1, 0x02);
     outportb(0x21, 0x01);
     outportb(0xA1, 0x01);
-    outportb(0x21, 0xFF);
+    outportb(0x21, 0xFD);
     outportb(0xA1, 0xFF);
+}
+
+static void setGate(int vector, uint32 handler)
+{
+    idt[vector].offsetLow = handler & 0xFFFF;
+    idt[vector].selector = 0x08;
+    idt[vector].flags = 0x8E;
+    idt[vector].offsetHigh = handler >> 16;
 }
 
 void initInterrupts()
@@ -106,12 +115,8 @@ void initInterrupts()
         : : "m"(gdtPtr) : "ax", "memory");
 
     for (int i = 0; i < 32; i++)
-    {
-        idt[i].offsetLow = isrTable[i] & 0xFFFF;
-        idt[i].selector = 0x08;
-        idt[i].flags = 0x8E;
-        idt[i].offsetHigh = isrTable[i] >> 16;
-    }
+        setGate(i, isrTable[i]);
+    setGate(0x21, (uint32)irq1);
     TablePointer idtPtr = {sizeof(idt) - 1, (uint32)idt};
     __asm__ __volatile__("lidt %0" : : "m"(idtPtr));
 
