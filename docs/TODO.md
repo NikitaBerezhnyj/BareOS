@@ -32,7 +32,7 @@
 
 ## feat: interrupts and keyboard
 
-- [ ] feat: set up GDT, IDT, PIC and a CPU exception handler
+- [x] feat: set up GDT, IDT, PIC and a CPU exception handler
   - Do: own flat GDT loaded by the kernel, IDT with the 32 exception vectors, PIC remapped to `0x20` and `0x28` with every IRQ masked for now, `sti`. The exception handler prints the exception name and registers in red and halts. Verify once by hand with a temporary divide by zero, do not commit it.
   - Done when: the kernel still boots and the shell works with interrupts enabled.
   - Check: `python tests/smoke.py`
