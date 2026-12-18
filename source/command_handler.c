@@ -116,7 +116,11 @@ void handleCommand(string command)
     }
     else if (cmdEql("color", command))
     {
-        if (strEql(command + 6, "--help"))
+        if (command[5] == 0)
+        {
+            print("Usage: color <color_code>\n");
+        }
+        else if (strEql(command + 6, "--help"))
         {
             uint8 originalTextColor = getTextColor();
             setTextColor(WHITE);

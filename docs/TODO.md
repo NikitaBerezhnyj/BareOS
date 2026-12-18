@@ -17,7 +17,7 @@
 
 ## fix: string, calc and shutdown bugs
 
-- [ ] fix: correct string length and comparison helpers
+- [x] fix: correct string length and comparison helpers
   - Do: add smoke assertions first. `strlength` must handle the empty string, `strEql` must not store lengths in `uint8`. `color` with no argument must print its usage or an error instead of reading past the string.
   - Done when: `color` alone and `color 2` behave sensibly and the smoke test covers both.
   - Check: `python tests/smoke.py`

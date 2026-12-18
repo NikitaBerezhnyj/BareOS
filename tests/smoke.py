@@ -86,6 +86,9 @@ def main():
 
         run_command(mon, "calc 2+3", "5")
 
+        run_command(mon, "color", "Usage: color <color_code>")
+        run_command(mon, "color 2", "Text color changed")
+
         mon.type("clear\n")
         deadline = time.time() + 15
         while time.time() < deadline:
