@@ -40,9 +40,13 @@ def build():
         "-o", KERNEL, asm_obj, c_obj)
 
 
+def qemu_cmd(*extra):
+    return [tool("qemu-system-i386"), "-kernel", KERNEL, *extra]
+
+
 def run_qemu():
     build()
-    run(tool("qemu-system-i386"), "-kernel", KERNEL)
+    run(*qemu_cmd())
 
 
 def iso():
