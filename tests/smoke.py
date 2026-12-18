@@ -1,0 +1,108 @@
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import build
+
+DUMP = build.OUT / "vga.bin"
+KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "\n": "ret"}
+
+
+def key(ch):
+    if ch in KEYS:
+        return KEYS[ch]
+    return "shift-" + ch.lower() if ch.isupper() else ch
+
+
+class Monitor:
+    def __init__(self, port):
+        deadline = time.time() + 10
+        while True:
+            try:
+                self.sock = socket.create_connection(("127.0.0.1", port), timeout=5)
+                break
+            except OSError:
+                if time.time() > deadline:
+                    raise
+                time.sleep(0.1)
+        self.read_until()
+
+    def read_until(self):
+        data = b""
+        while not data.endswith(b"(qemu) "):
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                break
+            data += chunk
+
+    def command(self, text):
+        self.sock.sendall(text.encode() + b"\n")
+        self.read_until()
+
+    def screen(self):
+        DUMP.unlink(missing_ok=True)
+        self.command(f"pmemsave 0xb8000 4000 {DUMP.as_posix()}")
+        raw = DUMP.read_bytes()[::2]
+        return [raw[i:i + 80].decode("latin-1").rstrip() for i in range(0, 2000, 80)]
+
+    def type(self, text):
+        for ch in text:
+            self.command(f"sendkey {key(ch)}")
+            time.sleep(0.03)
+
+    def wait_for(self, text, timeout=15, exact=False):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            lines = self.screen()
+            if any(text == l.strip() if exact else text in l for l in lines):
+                return lines
+            time.sleep(0.2)
+        raise AssertionError(f"timeout waiting for {text!r}; screen:\n" + "\n".join(lines))
+
+
+def run_command(mon, text, expect):
+    mon.type(text + "\n")
+    return mon.wait_for(expect, exact=True)
+
+
+def main():
+    build.build()
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    proc = subprocess.Popen(build.qemu_cmd("-display", "none", "-no-reboot",
+                                           "-monitor", f"tcp:127.0.0.1:{port},server,nowait"))
+    try:
+        mon = Monitor(port)
+        lines = mon.wait_for("$>")
+        assert any("Welcome to BareOS" in l for l in lines), "banner missing"
+
+        run_command(mon, 'echo "hi"', "hi")
+
+        run_command(mon, "calc 2+3", "5")
+
+        mon.type("clear\n")
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            lines = mon.screen()
+            if not any("Welcome" in l or "calc" in l for l in lines):
+                break
+            time.sleep(0.2)
+        text = [l for l in lines if l.strip()]
+        assert not any("Welcome" in l or "calc" in l or "echo" in l for l in text), "screen not cleared:\n" + "\n".join(lines)
+        assert len(text) <= 1, "screen not cleared:\n" + "\n".join(lines)
+    finally:
+        proc.kill()
+        proc.wait()
+    print("smoke test passed")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        sys.exit(f"smoke test failed: {e!r}")
