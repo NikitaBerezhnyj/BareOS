@@ -249,6 +249,12 @@ int fs_chdir(const char *path)
     return 0;
 }
 
+uint8 *fs_pool(uint32 *size)
+{
+    *size = sizeof(nodes);
+    return (uint8 *)nodes;
+}
+
 void fs_init(void)
 {
     for (int i = 0; i < FS_MAX_NODES; i++)

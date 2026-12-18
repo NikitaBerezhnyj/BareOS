@@ -18,6 +18,7 @@
 #define FS_ERR_BUSY -9
 
 void fs_init(void);
+uint8 *fs_pool(uint32 *size);
 int fs_resolve(const char *path);
 int fs_create_file(const char *path);
 int fs_create_dir(const char *path);

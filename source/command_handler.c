@@ -4,6 +4,7 @@
 #include "../include/colors.h"
 #include "../include/utils.h"
 #include "../include/fs.h"
+#include "../include/snapshot.h"
 
 static const char *reason(int err)
 {
@@ -42,6 +43,12 @@ static void fail(const char *cmd, const char *what, const char *operand, int err
     print("': ");
     print((string)reason(err));
     print("\n");
+}
+
+static void save(int changed)
+{
+    if (changed && snapshot_save() < 0)
+        print("error: cannot save to disk\n");
 }
 
 static void printEntry(int node)
@@ -138,47 +145,59 @@ void handleCommand(string command)
     }
     else if (strEql(cmd, "mkdir"))
     {
+        int changed = 0;
         for (int i = 1; i < argc; i++)
         {
             int err = fs_create_dir(argv[i]);
+            changed |= err >= 0;
             if (err < 0)
                 fail("mkdir", "cannot create directory ", argv[i], err);
         }
         if (argc < 2)
             print("mkdir: missing operand\n");
+        save(changed);
     }
     else if (strEql(cmd, "rmdir"))
     {
+        int changed = 0;
         for (int i = 1; i < argc; i++)
         {
             int err = fs_remove_dir(argv[i]);
+            changed |= err >= 0;
             if (err < 0)
                 fail("rmdir", "failed to remove ", argv[i], err);
         }
         if (argc < 2)
             print("rmdir: missing operand\n");
+        save(changed);
     }
     else if (strEql(cmd, "touch"))
     {
+        int changed = 0;
         for (int i = 1; i < argc; i++)
         {
             int err = fs_create_file(argv[i]);
+            changed |= err >= 0;
             if (err < 0 && err != FS_ERR_EXISTS)
                 fail("touch", "cannot touch ", argv[i], err);
         }
         if (argc < 2)
             print("touch: missing operand\n");
+        save(changed);
     }
     else if (strEql(cmd, "rm"))
     {
+        int changed = 0;
         for (int i = 1; i < argc; i++)
         {
             int err = fs_remove_file(argv[i]);
+            changed |= err >= 0;
             if (err < 0)
                 fail("rm", "cannot remove ", argv[i], err);
         }
         if (argc < 2)
             print("rm: missing operand\n");
+        save(changed);
     }
     else if (strEql(cmd, "cat"))
     {
@@ -233,6 +252,7 @@ void handleCommand(string command)
                 err = fs_write(file, text, len, append);
             if (err < 0)
                 fail("echo", "", file, err);
+            save(err >= 0);
         }
     }
     else if (strEql(cmd, "calc"))

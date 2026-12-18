@@ -2,6 +2,7 @@
 #include "../include/interrupts.h"
 #include "../include/fs.h"
 #include "../include/ata.h"
+#include "../include/snapshot.h"
 #include "../include/screen.h"
 
 void main()
@@ -18,5 +19,6 @@ void main()
     }
     else
         print("disk: not found\n");
+    snapshot_init(sectors);
     runShell();
 }
