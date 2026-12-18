@@ -10,7 +10,7 @@
 
 ## refactor: kernel modules
 
-- [ ] refactor: split header-only code into .c and .h modules
+- [x] refactor: split header-only code into .c and .h modules
   - Do: headers in `include/` keep only declarations and types; definitions move to `source/<module>.c` (screen, keyboard, string, utils, shell, command_handler, system). `build.py` compiles every `source/*.c` plus `kernel.asm`. Delete the dead stubs `file_manager.h` and `save_manager.h` and the `Check save...` boot messages that use them. No behaviour change.
   - Done when: the smoke test still passes and no header defines a non-inline function.
   - Check: `python tests/smoke.py`
