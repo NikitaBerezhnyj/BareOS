@@ -58,7 +58,7 @@
   - Do: wire the commands to the ramfs. `ls` and `tree` take an optional path; directories are shown with a trailing `/`. Errors use `cmd: operand: reason` like UNIX. The prompt shows the current directory, for example `/home $> `. Remove the placeholder commands that these replace.
   - Done when: the smoke test creates a directory, enters it, creates a file, lists, removes everything and checks error messages for missing and existing names.
   - Check: `python tests/smoke.py`
-- [ ] feat: add echo redirection and finish the UNIX command set
+- [x] feat: add echo redirection and finish the UNIX command set
   - Do: `echo text > file` truncates and `echo text >> file` appends, creating the file if needed; too large content and a full pool are shell errors. Rename `shutdown` to `poweroff`. Remove `rmfile`, `wrtxt` and `matrix`. Update `help` to list exactly the commands in docs/SPEC.md. Update the smoke test.
   - Done when: `echo hi > f`, `cat f`, `echo yo >> f`, `cat f` show the right text and `help` matches the spec.
   - Check: `python tests/smoke.py`

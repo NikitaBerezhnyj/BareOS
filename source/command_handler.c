@@ -23,6 +23,8 @@ static const char *reason(int err)
         return "File name too long";
     case FS_ERR_NO_SPACE:
         return "No space left on device";
+    case FS_ERR_TOO_LARGE:
+        return "File too large";
     case FS_ERR_BUSY:
         return "Device or resource busy";
     default:
@@ -83,11 +85,11 @@ void handleCommand(string command)
         print("touch    :  Create file\n");
         print("rm       :  Delete file\n");
         print("cat      :  Display file content\n");
-        print("echo     :  Repeat text in quotes\n");
+        print("echo     :  Print text, or write it with > and >>\n");
         print("calc     :  Calculate the expression\n");
         print("color    :  Set text color\n");
         print("reboot   :  Reboot system\n");
-        print("shutdown :  Shutting down system\n");
+        print("poweroff :  Power off the system\n");
         print("\n");
     }
     else if (strEql(cmd, "clear"))
@@ -198,13 +200,40 @@ void handleCommand(string command)
     }
     else if (strEql(cmd, "echo"))
     {
-        for (int i = 1; i < argc; i++)
+        int end = argc;
+        int append = 0;
+        if (argc >= 3 && (strEql(argv[argc - 2], ">") || strEql(argv[argc - 2], ">>")))
         {
-            if (i > 1)
-                print(" ");
-            print(argv[i]);
+            end = argc - 2;
+            append = argv[argc - 2][1] == '>';
         }
-        print("\n");
+        char text[FS_FILE_MAX + 2];
+        int len = 0;
+        for (int i = 1; i < end; i++)
+        {
+            if (i > 1 && len < FS_FILE_MAX + 1)
+                text[len++] = ' ';
+            for (int j = 0; argv[i][j] && len < FS_FILE_MAX + 1; j++)
+                text[len++] = argv[i][j];
+        }
+        if (end == argc)
+        {
+            text[len] = 0;
+            print(text);
+            print("\n");
+        }
+        else
+        {
+            text[len++] = '\n';
+            string file = argv[argc - 1];
+            int err = fs_create_file(file);
+            if (err == FS_ERR_EXISTS)
+                err = 0;
+            if (err >= 0)
+                err = fs_write(file, text, len, append);
+            if (err < 0)
+                fail("echo", "", file, err);
+        }
     }
     else if (strEql(cmd, "calc"))
     {
@@ -295,10 +324,10 @@ void handleCommand(string command)
         print("Restarting...\n");
         reboot();
     }
-    else if (strEql(cmd, "shutdown"))
+    else if (strEql(cmd, "poweroff"))
     {
         print("Shutting down...\n");
-        shutdown();
+        poweroff();
     }
     else
     {

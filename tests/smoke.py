@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 import build
 
 DUMP = build.OUT / "vga.bin"
-KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "/": "slash", ".": "dot", "\n": "ret"}
+KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "/": "slash", ".": "dot", ">": "shift-dot", "\n": "ret"}
 
 
 def key(ch):
@@ -112,6 +112,20 @@ def main():
         run_command(mon, "rmdir work", "/ $>")
         run_command(mon, "ls work", "ls: cannot access 'work': No such file or directory")
 
+        run_command(mon, "echo hi > f", "/ $>")
+        run_command(mon, "cat f", "hi")
+        run_command(mon, "echo yo >> f", "/ $>")
+        run_command(mon, "cat f", "yo")
+        run_command(mon, "echo new > f", "/ $>")
+        run_command(mon, "cat f", "new")
+        run_command(mon, "echo x > /nodir/f", "echo: '/nodir/f': No such file or directory")
+        run_command(mon, "rm f", "/ $>")
+        mon.type("help\n")
+        lines = mon.wait_for("poweroff :  Power off the system")
+        for name in ("help", "clear", "tree", "ls", "cd", "pwd", "mkdir", "rmdir", "touch", "rm", "cat", "echo", "calc", "color", "reboot", "poweroff"):
+            assert any(l.startswith(name + " ") and " :  " in l for l in lines), f"help misses {name}"
+        assert not any(w in l for l in lines for w in ("matrix", "wrtxt", "rmfile", "shutdown")), "help lists a removed command"
+
         run_command(mon, "color", "Usage: color <color_code>")
         run_command(mon, "color 2", "Text color changed")
 
@@ -126,11 +140,11 @@ def main():
         assert not any("Welcome" in l or "calc" in l or "echo" in l for l in text), "screen not cleared:\n" + "\n".join(lines)
         assert len(text) <= 1, "screen not cleared:\n" + "\n".join(lines)
 
-        mon.type("shutdown\n")
+        mon.type("poweroff\n")
         try:
             proc.wait(timeout=15)
         except subprocess.TimeoutExpired:
-            raise AssertionError("QEMU did not exit after shutdown")
+            raise AssertionError("QEMU did not exit after poweroff")
     finally:
         proc.kill()
         proc.wait()
