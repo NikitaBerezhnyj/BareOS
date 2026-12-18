@@ -69,7 +69,7 @@
   - Do: `source/ata.c`: read and write sectors by LBA28 on the primary bus slave drive (select `0xF0`), polling, detect a missing drive and return an error. At boot print one line, `disk: <N> sectors` or `disk: not found`. `build.py` creates `build/data.img` (1 MiB of zeros) only if it is missing, attaches it with `-drive file=...,format=raw,if=ide,index=1`, and `clean` leaves it in place. The smoke test uses its own fresh image under `build/` so the user's data is never touched; add a parameter to the QEMU command builder for that.
   - Done when: the smoke test sees `disk: 2048 sectors` and a run without a data disk prints `disk: not found` and still boots.
   - Check: `python tests/smoke.py`
-- [ ] feat: save the ramfs as a snapshot after every change
+- [x] feat: save the ramfs as a snapshot after every change
   - Do: `source/snapshot.c`. Layout: sector 0 holds magic, version, payload size and a checksum of the payload; the payload (the whole node pool) follows. Write the payload first, then the header. On boot load a valid snapshot; on a blank or invalid disk keep the seeded tree and write it. Call the save after every successful `mkdir`, `rmdir`, `touch`, `rm`, `echo >` and `echo >>`. A failed write prints `error: cannot save to disk`; with no disk the OS is memory-only and says so at boot. The smoke test boots twice on the same data image: first run creates a directory and a file, second run reads them back.
   - Done when: files survive QEMU being killed between two boots and a corrupt image boots with the default tree.
   - Check: `python tests/smoke.py`

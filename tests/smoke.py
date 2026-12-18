@@ -93,9 +93,51 @@ def check_disk():
     image.unlink()
 
 
+def check_persistence():
+    image = build.OUT / "test-data.img"
+    image.write_bytes(bytes(build.DATA_SIZE))
+    proc, mon = boot(image)
+    try:
+        mon.wait_for("disk: no valid snapshot")
+        mon.wait_for("$>")
+        run_command(mon, "mkdir keep", "/ $>")
+        run_command(mon, "echo saved > keep/f", "/ $>")
+        run_command(mon, "rm /home/hell.txt", "/ $>")
+    finally:
+        proc.kill()
+        proc.wait()
+
+    proc, mon = boot(image)
+    try:
+        mon.wait_for("disk: snapshot loaded")
+        mon.wait_for("$>")
+        run_command(mon, "cat keep/f", "saved")
+        lines = run_command(mon, "ls /home", "/ $>")
+        assert not any(l.strip() == "hell.txt" for l in lines), "rm was not persisted"
+    finally:
+        proc.kill()
+        proc.wait()
+
+    data = bytearray(image.read_bytes())
+    data[600] ^= 0xFF
+    image.write_bytes(data)
+    proc, mon = boot(image)
+    try:
+        mon.wait_for("disk: no valid snapshot")
+        mon.wait_for("$>")
+        lines = run_command(mon, "ls /", "home/")
+        assert not any(l.strip() == "keep/" for l in lines), "corrupt image kept old tree"
+        run_command(mon, "cat /home/hell.txt", "From Nikita Berezhnyj :)")
+    finally:
+        proc.kill()
+        proc.wait()
+    image.unlink()
+
+
 def main():
     build.build()
     check_disk()
+    check_persistence()
     image = build.OUT / "test-data.img"
     image.write_bytes(bytes(build.DATA_SIZE))
     proc, mon = boot(image)

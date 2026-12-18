@@ -7,3 +7,4 @@ Facts for later sessions that the code does not show.
 - VGA text can be read with the monitor command `pmemsave 0xb8000 4000 <file>`: every second byte of the 4000 is a character, 80 columns by 25 rows.
 - QEMU's second IDE drive is the primary bus slave: select it with `0xF0` in the drive/head register of ports `0x1F0..0x1F7`. Use `-drive file=...,format=raw,if=ide,index=1`.
 - The MBR-loaded stage 2 runs in real mode; the kernel's final home is `0x100000` (above 1 MiB), which real mode cannot write without unreal mode or a copy after the switch. The bootloader task decides between linking the kernel low or copying it, and records the choice here.
+- Snapshot layout: sector 0 is the header (magic, version, size, FNV-1a checksum), the node pool starts at sector 1 and takes about 267 sectors. The shell's current directory is not saved. Killing QEMU between boots is safe: PIO writes reach the image file before the kill.
