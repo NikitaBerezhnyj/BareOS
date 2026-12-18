@@ -38,7 +38,13 @@ The OS uses two disk images, both created in `build/`:
 
 ## Getting Started
 
-To get started with BareOS, follow these steps:
+The quickest way is a release: download `boot.img` and `data.img` from the [Releases](https://github.com/NikitaBerezhnyj/BareOS/releases) page into one folder and, with [QEMU](https://www.qemu.org/download/) installed, run:
+
+```bash
+qemu-system-i386 -drive file=boot.img,format=raw,if=ide,index=0 -drive file=data.img,format=raw,if=ide,index=1
+```
+
+To build from source, follow these steps:
 
 1. Install the tools.
 

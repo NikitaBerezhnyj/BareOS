@@ -27,5 +27,6 @@ A small educational 32-bit x86 operating system: BIOS bootloader, C kernel, text
 - No comments, except a rare one-line "why" for a hardware or platform constraint. No TODO comments, no commented-out code.
 - Freestanding kernel: no libc. Compile with `clang --target=i686-elf -ffreestanding -fno-pie -fno-stack-protector -nostdlib`.
 - A task that changes shell behaviour updates `tests/smoke.py` in the same commit; `python -m tools test` must pass at the end of every task.
+- Releases: the version is in `VERSION` (`MAJOR.MINOR.PATCH`). When a push to `main` changes it, `.github/workflows/release.yml` builds, runs the smoke test on Linux, tags `v<VERSION>` and publishes `boot.img`, an empty `data.img` and `SHA256SUMS`. Bump `VERSION` only when the user asks for a release.
 - Never rewrite or commit anything under `build/`. Do not touch `build/data.img` by hand: it holds the user's files.
 - Debugging QEMU: `-d int,cpu_reset -no-reboot`, `-debugcon file:build/debug.log` (write bytes to port `0xE9`), `-S -s` with a debugger. A QEMU monitor on stdio hangs on Windows when piped; use a localhost TCP monitor.
