@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-extern void shutdown();
+extern void poweroff();
 extern void reboot();
 
 void handleCommand(string command);
