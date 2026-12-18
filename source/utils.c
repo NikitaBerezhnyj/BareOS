@@ -41,69 +41,59 @@ int isBlankOrEmpty(const char *str)
     return 1;
 }
 
-int calculate(const char *expr)
+int calculate(const char *expr, int *result)
 {
-    int result = 0;
-    int currNum = 0;
-    char op = '+';
-
-    for (int i = 0; expr[i] != '\0'; i++)
+    int i = 0;
+    while (isSpace(expr[i]))
+        i++;
+    char sumOp = '+';
+    if (expr[i] == '-')
     {
-        if (isDigit(expr[i]))
+        sumOp = '-';
+        i++;
+    }
+
+    int sum = 0;
+    int term = 0;
+    int num = 0;
+    int hasNum = 0;
+    char termOp = '+';
+
+    for (;; i++)
+    {
+        char c = expr[i];
+        if (isSpace(c))
+            continue;
+        if (isDigit(c))
         {
-            currNum = currNum * 10 + (expr[i] - '0');
-        }
-        else if (isSpace(expr[i]))
-        {
+            num = num * 10 + (c - '0');
+            hasNum = 1;
             continue;
         }
-        else
-        {
-            switch (op)
-            {
-            case '+':
-                result += currNum;
-                break;
-            case '-':
-                result -= currNum;
-                break;
-            case '*':
-                result *= currNum;
-                break;
-            case '/':
-                if (currNum == 0)
-                {
-                    print("Error: Division by zero\n");
-                    return 0;
-                }
-                result /= currNum;
-                break;
-            }
-            op = expr[i];
-            currNum = 0;
-        }
-    }
-
-    switch (op)
-    {
-    case '+':
-        result += currNum;
-        break;
-    case '-':
-        result -= currNum;
-        break;
-    case '*':
-        result *= currNum;
-        break;
-    case '/':
-        if (currNum == 0)
-        {
-            print("Error: Division by zero\n");
+        if (!hasNum || (c != '+' && c != '-' && c != '*' && c != '/' && c != '\0'))
             return 0;
+        if (termOp == '+')
+            term = num;
+        else if (termOp == '*')
+            term *= num;
+        else if (num == 0)
+            return 0;
+        else
+            term /= num;
+        num = 0;
+        hasNum = 0;
+        if (c == '*' || c == '/')
+        {
+            termOp = c;
+            continue;
         }
-        result /= currNum;
-        break;
+        sum += sumOp == '+' ? term : -term;
+        sumOp = c;
+        termOp = '+';
+        if (c == '\0')
+            break;
     }
 
-    return result;
+    *result = sum;
+    return 1;
 }

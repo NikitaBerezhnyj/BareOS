@@ -101,9 +101,16 @@ void handleCommand(string command)
         if (command[4] == ' ')
         {
             string expr = command + 5;
-            int result = calculate(expr);
-            printInt(result);
-            print("\n");
+            int result;
+            if (calculate(expr, &result))
+            {
+                printInt(result);
+                print("\n");
+            }
+            else
+            {
+                print("Error: invalid expression or division by zero\n");
+            }
         }
         else
         {
@@ -116,7 +123,11 @@ void handleCommand(string command)
     }
     else if (cmdEql("color", command))
     {
-        if (strEql(command + 6, "--help"))
+        if (command[5] == 0)
+        {
+            print("Usage: color <color_code>\n");
+        }
+        else if (strEql(command + 6, "--help"))
         {
             uint8 originalTextColor = getTextColor();
             setTextColor(WHITE);

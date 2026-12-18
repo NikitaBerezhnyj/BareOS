@@ -132,26 +132,21 @@ void printch(char c)
 
 void printInt(int num)
 {
-    if (num == 0)
-    {
-        printch('0');
-        return;
-    }
-
+    uint32 value = num;
     if (num < 0)
     {
         printch('-');
-        num = -num;
+        value = -value;
     }
 
     char buffer[10];
     int i = 0;
 
-    while (num > 0)
+    do
     {
-        buffer[i++] = (num % 10) + '0';
-        num /= 10;
-    }
+        buffer[i++] = (value % 10) + '0';
+        value /= 10;
+    } while (value > 0);
 
     while (i > 0)
     {
