@@ -9,7 +9,7 @@ def test():
     try:
         smoke.main()
     except Exception as e:
-        sys.exit(f"smoke test failed: {e!r}")
+        sys.exit(f"smoke test failed: {type(e).__name__}: {e}")
 
 
 COMMANDS = {"build": build.build, "run": qemu.run_qemu, "test": test, "clean": build.clean}
