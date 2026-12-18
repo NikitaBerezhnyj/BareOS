@@ -32,11 +32,11 @@
 
 ## feat: interrupts and keyboard
 
-- [ ] feat: set up GDT, IDT, PIC and a CPU exception handler
+- [x] feat: set up GDT, IDT, PIC and a CPU exception handler
   - Do: own flat GDT loaded by the kernel, IDT with the 32 exception vectors, PIC remapped to `0x20` and `0x28` with every IRQ masked for now, `sti`. The exception handler prints the exception name and registers in red and halts. Verify once by hand with a temporary divide by zero, do not commit it.
   - Done when: the kernel still boots and the shell works with interrupts enabled.
   - Check: `python tests/smoke.py`
-- [ ] feat: read the keyboard through IRQ1
+- [x] feat: read the keyboard through IRQ1
   - Do: IRQ1 handler reads port `0x60` into a ring buffer (drop input when full, ignore key releases and the `0xE0` prefix, keep shift and backspace working). `readStr` waits with `hlt` until a key is available. Remove the polling loop.
   - Done when: typing in the shell works exactly as before and the CPU is idle while waiting.
   - Check: `python tests/smoke.py`

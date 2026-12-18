@@ -307,6 +307,37 @@ uint8 getAsciiCode(uint8 scanCode, uint8 shiftPressed)
     return asciiCode;
 }
 
+#define KEY_BUFFER_SIZE 64
+
+static volatile uint8 keyBuffer[KEY_BUFFER_SIZE];
+static volatile uint8 keyHead = 0;
+static volatile uint8 keyTail = 0;
+
+void keyboardIrq()
+{
+    uint8 scanCode = inportb(0x60);
+    uint8 next = (keyHead + 1) % KEY_BUFFER_SIZE;
+    uint8 isRelease = scanCode & 0x80;
+    uint8 isShift = (scanCode & 0x7F) == 42 || (scanCode & 0x7F) == 54;
+    if (scanCode != 0xE0 && (!isRelease || isShift) && next != keyTail)
+    {
+        keyBuffer[keyHead] = scanCode;
+        keyHead = next;
+    }
+    outportb(0x20, 0x20);
+}
+
+static uint8 readScanCode()
+{
+    __asm__ __volatile__("cli");
+    while (keyHead == keyTail)
+        __asm__ __volatile__("sti\n hlt\n cli");
+    uint8 scanCode = keyBuffer[keyTail];
+    keyTail = (keyTail + 1) % KEY_BUFFER_SIZE;
+    __asm__ __volatile__("sti");
+    return scanCode;
+}
+
 string readStr()
 {
     char buff;
@@ -320,9 +351,8 @@ string readStr()
 
     while (reading)
     {
-        if (inportb(0x64) & 0x1)
         {
-            uint8 scanCode = inportb(0x60);
+            uint8 scanCode = readScanCode();
             switch (scanCode)
             {
             case 42: // Left Shift

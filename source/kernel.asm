@@ -9,6 +9,10 @@ global start
 extern main
 global shutdown
 global reboot
+global isrTable
+extern exceptionHandler
+extern keyboardIrq
+global irq1
 
 start:
     cli             ; Clear interrupts
@@ -28,6 +32,44 @@ reboot:
     mov al, 0xFE
     out 0x64, al    ; Send the reboot command to the keyboard controller
     hlt             ; Halt the CPU just in case
+
+isrCommon:
+    pusha
+    push esp
+    call exceptionHandler
+.halt:
+    cli
+    hlt
+    jmp .halt
+
+irq1:
+    pusha
+    call keyboardIrq
+    popa
+    iretd
+
+%macro isr 1
+isr%1:
+%if !(%1 == 8 || (%1 >= 10 && %1 <= 14) || %1 == 17 || %1 == 21 || %1 == 29 || %1 == 30)
+    push dword 0
+%endif
+    push dword %1
+    jmp isrCommon
+%endmacro
+
+%assign i 0
+%rep 32
+    isr i
+%assign i i+1
+%endrep
+
+section .data
+isrTable:
+%assign i 0
+%rep 32
+    dd isr %+ i
+%assign i i+1
+%endrep
 
 section .bss
     align 16
