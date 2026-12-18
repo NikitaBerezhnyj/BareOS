@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "VERSION must look like 1.2.3, got '$version'"; exit 1; }
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y nasm clang lld qemu-system-x86
+
+      - name: Build and test
+        run: python3 -m tools test
+
+      - name: Collect release files
+        run: |
+          mkdir dist
+          cp build/boot.img dist/boot.img
+          truncate -s 1M dist/data.img
+          cd dist && sha256sum boot.img data.img > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bareos-${{ steps.version.outputs.value }}
+          path: dist/*
+
+      - name: Publish release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          gh release create "v$VERSION" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "BareOS $VERSION" \
+            --notes-file .github/release-notes.md \
+            --generate-notes
