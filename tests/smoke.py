@@ -1,15 +1,12 @@
 import socket
 import subprocess
 import sys
-sys.dont_write_bytecode = True
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-import build
-
-DUMP = build.OUT / "vga.bin"
+QEMU, BOOT_IMAGE, OUT = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+DATA_SIZE = 1024 * 1024
+DUMP = OUT / "vga.bin"
 KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "/": "slash", ".": "dot", ">": "shift-dot", "\n": "ret"}
 
 
@@ -88,14 +85,17 @@ def boot(data):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    proc = subprocess.Popen(build.qemu_cmd("-display", "none", "-no-reboot",
-                                           "-monitor", f"tcp:127.0.0.1:{port},server,nowait", data=data))
+    cmd = [QEMU, "-drive", f"file={BOOT_IMAGE},format=raw,if=ide,index=0", "-display", "none", "-no-reboot",
+           "-monitor", f"tcp:127.0.0.1:{port},server,nowait"]
+    if data is not False:
+        cmd += ["-drive", f"file={data},format=raw,if=ide,index=1"]
+    proc = subprocess.Popen(cmd)
     return proc, Monitor(port)
 
 
 def check_disk():
-    image = build.OUT / "test-data.img"
-    image.write_bytes(bytes(build.DATA_SIZE))
+    image = OUT / "test-data.img"
+    image.write_bytes(bytes(DATA_SIZE))
     for data, expect in ((image, "disk: 2048 sectors"), (False, "disk: not found")):
         proc, mon = boot(data)
         try:
@@ -108,8 +108,8 @@ def check_disk():
 
 
 def check_persistence():
-    image = build.OUT / "test-data.img"
-    image.write_bytes(bytes(build.DATA_SIZE))
+    image = OUT / "test-data.img"
+    image.write_bytes(bytes(DATA_SIZE))
     proc, mon = boot(image)
     try:
         mon.wait_for("disk: no valid snapshot")
@@ -149,11 +149,10 @@ def check_persistence():
 
 
 def main():
-    build.build()
     check_disk()
     check_persistence()
-    image = build.OUT / "test-data.img"
-    image.write_bytes(bytes(build.DATA_SIZE))
+    image = OUT / "test-data.img"
+    image.write_bytes(bytes(DATA_SIZE))
     proc, mon = boot(image)
     try:
         lines = mon.wait_for("$>")
