@@ -1,9 +1,5 @@
 # BareOS
 
-<p align='center'>
-  <img src='./icon.png' alt='BareOS icon' style="width:50%">
-</p>
-
 ## About
 
 This project is a simple operating system kernel designed to run on x86 architecture. The kernel is written in a combination of Assembly and C programming languages, providing a hands-on learning experience in low-level system programming and bootloader design.
@@ -12,32 +8,40 @@ The primary goal of this project is to serve as an educational resource for unde
 
 ## Requirements
 
-Works on Windows and Linux. Needed: CMake 3.21+, Ninja, NASM, Clang with LLD, QEMU. Python 3 is used only by the tests.
+Works on Windows and Linux. Needed: Python 3, NASM, Clang with LLD, QEMU. Python runs only on the host (build and test scripts); the OS itself is C and assembly.
 
 Windows (PowerShell):
 
 ```powershell
-winget install Kitware.CMake Ninja-build.Ninja NASM.NASM LLVM.LLVM SoftwareFreedomConservancy.QEMU Python.Python.3.12
+winget install Python.Python.3.12 NASM.NASM LLVM.LLVM SoftwareFreedomConservancy.QEMU
 ```
 
 Linux (Debian/Ubuntu):
 
 ```bash
-sudo apt install cmake ninja-build nasm clang lld qemu-system-x86 qemu-utils python3
+sudo apt install python3 nasm clang lld qemu-system-x86
 ```
 
 ## Usage
 
 ```bash
 git clone https://github.com/NikitaBerezhnyj/BareOS.git
-cmake --preset default                      # configure into build/
-cmake --build --preset default              # build/boot.img (bootloader + kernel)
-cmake --build build --target run            # build and start in QEMU
-ctest --preset default                      # end-to-end test through QEMU
-cmake --build build --target clean          # remove build output, keep build/data.img
+python -m tools build   # build/boot.img (bootloader + kernel)
+python -m tools run     # build and start in QEMU (default)
+python -m tools test    # end-to-end test through QEMU
+python -m tools clean   # remove build output, keep build/data.img
 ```
 
-CMake also looks for LLVM, NASM and QEMU in their default `Program Files` folders on Windows, so PATH changes are not required.
+On Windows the tools also look for LLVM, NASM and QEMU in their default `Program Files` folders, so PATH changes are not required.
+
+## Host tooling
+
+Everything that runs on the development machine lives in `tools/` and `tests/`; nothing of it ends up in the OS.
+
+- `tools/env.py` — repository paths and tool lookup
+- `tools/build.py` — kernel, boot image and data image
+- `tools/qemu.py` — the QEMU command line used by `run` and the tests
+- `tests/smoke.py` — boots the OS headless, types into it through the QEMU monitor and reads the VGA text buffer
 
 ## Boot flow
 
