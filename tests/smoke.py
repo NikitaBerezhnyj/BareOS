@@ -41,7 +41,7 @@ class Monitor:
 
     def screen(self):
         DUMP.unlink(missing_ok=True)
-        self.command(f"pmemsave 0xb8000 4000 {DUMP.as_posix()}")
+        self.command(f'pmemsave 0xb8000 4000 "{DUMP.as_posix()}"')
         raw = DUMP.read_bytes()[::2]
         return [raw[i:i + 80].decode("latin-1").rstrip() for i in range(0, 2000, 80)]
 
