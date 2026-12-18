@@ -1,7 +1,7 @@
 # BareOS
 
 ## Goal
-A simple but working 32-bit x86 operating system for learning, written from scratch. "Finished" for this round: the OS boots from a disk image with its own bootloader (no GRUB) in QEMU, shows a UNIX-like shell, keeps a small file tree in memory, and saves it to a second disk after every change so files survive restarts.
+A simple but working 32-bit x86 operating system for learning, written from scratch. "Finished" for this round: the OS boots from a disk image with its own bootloader in QEMU, shows a UNIX-like shell, keeps a small file tree in memory, and saves it to a second disk after every change so files survive restarts.
 
 ## Features
 - **Bootloader**: BIOS two-stage. Stage 1 is a 512-byte MBR that reads stage 2 with `int 13h` extended reads. Stage 2 enables A20, builds a GDT, switches to protected mode, loads the flat kernel binary and jumps to it. The kernel size is not hard-coded; the build fails clearly if the kernel does not fit the loader's limit.
@@ -23,8 +23,7 @@ A simple but working 32-bit x86 operating system for learning, written from scra
 ## Technical decisions
 - Languages and tools: C (clang, `i686-elf` target, lld) and NASM. Python 3 for the build script and tests. QEMU 8+ for running. See docs/adr/ for the bootloader and persistence decisions.
 - Build tool is `build.py` for now. Moving to CMake or Makefile is an open decision to revisit once everything else works; do not do it in this round.
-- During the transition the kernel is started with `qemu -kernel` (Multiboot ELF). The last bootloader task removes that path, GRUB, `grub.cfg` and the `bareos/` directory.
 - The kernel keeps its own GDT and does not depend on what the loader set up.
 
 ## Current state
-Kernel of about 1100 lines in header-only C files plus a Multiboot stub, built by `build.py` (Windows verified). Boots in QEMU via `-kernel`, shows a banner and a shell with `help`, `clear`, `echo`, `calc`, `color`, `reboot`, `shutdown`. Keyboard is polled. Directory and file commands only print placeholder text; `file_manager.h` and `save_manager.h` are stubs. Known bugs: `strlength` reads `ch[1]` of an empty string, `strEql` stores length in `uint8`, `color` without an argument reads past the string, `calc` ignores precedence, `printInt` breaks on the minimum int, `shutdown` only halts. No stack was set up before the first commit of this plan (fixed). No tests.
+Kernel of about 1100 lines in header-only C files built by `build.py` (Windows verified). Boots in QEMU, shows a banner and a shell with `help`, `clear`, `echo`, `calc`, `color`, `reboot`, `shutdown`. Keyboard is polled. Directory and file commands only print placeholder text; `file_manager.h` and `save_manager.h` are stubs. Known bugs: `strlength` reads `ch[1]` of an empty string, `strEql` stores length in `uint8`, `color` without an argument reads past the string, `calc` ignores precedence, `printInt` breaks on the minimum int, `shutdown` only halts. No stack was set up before the first commit of this plan (fixed). No tests.

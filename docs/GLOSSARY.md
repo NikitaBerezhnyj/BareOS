@@ -18,7 +18,7 @@ _Avoid_: second stage, loader
 
 **Boot image**:
 The raw disk image holding **Stage 1**, **Stage 2** and the **Kernel**; QEMU's first drive.
-_Avoid_: OS image, ISO
+_Avoid_: OS image
 
 **Data image**:
 The raw disk image holding the **Snapshot**; QEMU's second drive. It outlives rebuilds of the **Boot image**.
