@@ -1,4 +1,7 @@
 bits    32
+section .entry progbits alloc exec nowrite align=1
+    jmp start
+
 section .text
     align 4
     dd 0x1BADB002
