@@ -32,12 +32,15 @@ def run(*cmd):
 
 def build():
     OUT.mkdir(exist_ok=True)
-    asm_obj, c_obj = OUT / "kasm.o", OUT / "kc.o"
+    asm_obj = OUT / "kasm.o"
     run(tool("nasm"), "-f", "elf32", ROOT / "source/kernel.asm", "-o", asm_obj)
-    run(tool("clang"), "--target=i686-elf", "-ffreestanding", "-fno-pie", "-fno-stack-protector",
-        "-nostdlib", "-O0", "-c", ROOT / "source/kernel.c", "-o", c_obj)
-    run(tool("ld.lld"), "-m", "elf_i386", "-nostdlib", "-T", ROOT / "source/link.ld",
-        "-o", KERNEL, asm_obj, c_obj)
+    objs = [asm_obj]
+    for c in sorted((ROOT / "source").glob("*.c")):
+        obj = OUT / f"{c.stem}.o"
+        run(tool("clang"), "--target=i686-elf", "-ffreestanding", "-fno-pie", "-fno-stack-protector",
+            "-nostdlib", "-O0", "-c", c, "-o", obj)
+        objs.append(obj)
+    run(tool("ld.lld"), "-m", "elf_i386", "-nostdlib", "-T", ROOT / "source/link.ld", "-o", KERNEL, *objs)
 
 
 def qemu_cmd(*extra):
