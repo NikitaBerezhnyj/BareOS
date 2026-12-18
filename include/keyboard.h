@@ -389,6 +389,7 @@ string readStr()
                 // Обробка дії при натисканні стрілки вниз
                 break;
             default:
+            {
                 uint8 asciiCode = getAsciiCode(scanCode, shiftPressed);
                 if (asciiCode != 0)
                 {
@@ -397,6 +398,7 @@ string readStr()
                     i++;
                 }
                 break;
+            }
             }
         }
     }
