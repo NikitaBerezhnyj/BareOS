@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform build: python build.py [build|run|iso|clean]"""
+"""Cross-platform build: python build.py [build|run|clean]"""
 import os
 import shutil
 import subprocess
@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "build"
 KERNEL = OUT / "kernel.bin"
 MAX_KERNEL = 0x60000
-ISO = OUT / "bareos.iso"
 DATA = OUT / "data.img"
 DATA_SIZE = 1024 * 1024
 
@@ -84,23 +83,13 @@ def run_qemu():
     run(*qemu_cmd())
 
 
-def iso():
-    build()
-    grub = shutil.which("grub-mkrescue") or sys.exit("grub-mkrescue not found (Linux only, optional).")
-    stage = OUT / "iso"
-    shutil.rmtree(stage, ignore_errors=True)
-    shutil.copytree(ROOT / "bareos", stage, ignore=shutil.ignore_patterns("kernel.bin"))
-    shutil.copy(KERNEL, stage / "boot" / "kernel.bin")
-    run(grub, "-o", ISO, stage)
-
-
 def clean():
     for item in OUT.glob("*"):
         if item != DATA:
             shutil.rmtree(item) if item.is_dir() else item.unlink()
 
 
-COMMANDS = {"build": build, "run": run_qemu, "iso": iso, "clean": clean}
+COMMANDS = {"build": build, "run": run_qemu, "clean": clean}
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
