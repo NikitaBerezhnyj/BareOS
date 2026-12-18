@@ -84,7 +84,7 @@
   - Do: `source/boot/stage2.asm`. Enable A20 (port `0x92` is enough), load a GDT, load the flat kernel binary from the disk with BIOS reads, switch to protected mode and jump to the kernel. Link the kernel as a flat binary (`ld.lld --oformat binary`); decide whether to link it low or copy it above 1 MiB, and write the choice in docs/PROGRESS.md. The kernel sector count must not be hard-coded: `build.py` pads the kernel to whole sectors and passes the count to stage 2, and the build fails clearly if the kernel is too big for the loader. The kernel entry runs with interrupts off and sets its own stack and GDT. `build.py run` and the smoke test now boot `build/boot.img` as the first IDE drive; the data image stays the second.
   - Done when: the whole smoke test passes when booting from `build/boot.img`.
   - Check: `python tests/smoke.py`
-- [ ] chore: remove GRUB and Multiboot leftovers
+- [x] chore: remove GRUB and Multiboot leftovers
   - Do: delete the Multiboot header and `-kernel` path, the `iso` command, `bareos/` (including `grub/grub.cfg`, `hell.txt`, `setting.bin`) and every mention of GRUB, xorriso and ISO. Update README: tools, `build.py` commands, boot flow, shell commands, limits, data image, and the real-hardware note from docs/SPEC.md.
   - Done when: nothing in the repository refers to GRUB or Multiboot and the smoke test passes.
   - Check: `python tests/smoke.py`
