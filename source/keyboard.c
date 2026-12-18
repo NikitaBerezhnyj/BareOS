@@ -2,6 +2,7 @@
 #include "../include/screen.h"
 #include "../include/system.h"
 #include "../include/string.h"
+#include "../include/history.h"
 
 uint8 getAsciiCode(uint8 scanCode, uint8 shiftPressed)
 {
@@ -355,18 +356,54 @@ static void draw(uint16 start, uint8 len, uint8 erase, uint8 cursor)
     updateCursor();
 }
 
+static uint8 setLine(uint16 start, uint8 oldLen, string text)
+{
+    uint8 len = strlength(text);
+    for (uint8 k = 0; k <= len; k++)
+        line[k] = text[k];
+    draw(start, len, oldLen > len ? oldLen - len : 0, len);
+    return len;
+}
+
 string readStr()
 {
     uint16 start = cursorY * sw + cursorX;
     uint8 limit = SCREEN_CELLS - 1 - start < INPUT_MAX - 1 ? SCREEN_CELLS - 1 - start : INPUT_MAX - 1;
     uint8 len = 0, pos = 0, shiftPressed = 0;
+    int hist = historyCount();
+    char prefix[INPUT_MAX];
     line[0] = 0;
 
     while (1)
     {
         uint8 scanCode = readScanCode();
+        if (scanCode != 72 && scanCode != 80 && scanCode != 42 && scanCode != 54 && scanCode != 170 && scanCode != 182 && scanCode != 75 && scanCode != 77)
+            hist = historyCount();
         switch (scanCode)
         {
+        case 72:
+        {
+            if (hist == historyCount())
+            {
+                for (uint8 k = 0; k <= len; k++)
+                    prefix[k] = line[k];
+            }
+            int found = historySearch(hist - 1, -1, prefix, line);
+            if (found >= 0)
+            {
+                hist = found;
+                pos = len = setLine(start, len, historyAt(found));
+            }
+            break;
+        }
+        case 80:
+            if (hist < historyCount())
+            {
+                int found = historySearch(hist + 1, 1, prefix, line);
+                hist = found >= 0 ? found : historyCount();
+                pos = len = setLine(start, len, found >= 0 ? historyAt(found) : prefix);
+            }
+            break;
         case 42:
         case 54:
             shiftPressed = 1;
@@ -377,6 +414,7 @@ string readStr()
             break;
         case 28:
             draw(start, len, 0, len);
+            historyAdd(line);
             return line;
         case 14:
             if (pos > 0)
