@@ -84,6 +84,10 @@ def main():
 
         run_command(mon, 'echo "hi"', "hi")
 
+        run_command(mon, "echo hello world", "hello world")
+        run_command(mon, 'echo "a   b"', "a   b")
+        run_command(mon, 'echo "x y" z', "x y z")
+        run_command(mon, "calc 2 + 3", "5")
         run_command(mon, "calc 2+3", "5")
         run_command(mon, "calc 2+3*4", "14")
         run_command(mon, "calc 8/2*3-1", "11")

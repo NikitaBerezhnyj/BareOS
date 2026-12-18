@@ -50,7 +50,7 @@
 
 ## feat: UNIX-style shell
 
-- [ ] feat: tokenize command lines
+- [x] feat: tokenize command lines
   - Do: split the line into at most 8 arguments on spaces, double quotes group words. Move `echo`, `calc` and `color` onto argv. `echo hello world` prints `hello world` (quotes optional) and `echo "a   b"` keeps the spaces.
   - Done when: the existing commands work with the new parser and the smoke test covers quoting.
   - Check: `python tests/smoke.py`

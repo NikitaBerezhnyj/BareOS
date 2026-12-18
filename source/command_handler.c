@@ -6,11 +6,14 @@
 
 void handleCommand(string command)
 {
-    if (isBlankOrEmpty(command))
+    string argv[MAX_ARGS];
+    int argc = tokenize(command, argv, MAX_ARGS);
+    if (argc == 0)
     {
         return;
     }
-    else if (strEql(command, "help"))
+    string cmd = argv[0];
+    if (strEql(cmd, "help"))
     {
         print("\n");
         print("help     :  Display all commands\n");
@@ -32,102 +35,90 @@ void handleCommand(string command)
         print("shutdown :  Shutting down system\n");
         print("\n");
     }
-    else if (strEql(command, "clear"))
+    else if (strEql(cmd, "clear"))
     {
         clearScreen();
     }
-    else if (strEql(command, "tree"))
+    else if (strEql(cmd, "tree"))
     {
         print("Display all directories\n");
     }
-    else if (strEql(command, "ls"))
+    else if (strEql(cmd, "ls"))
     {
         print("Display all files in directory\n");
     }
-    else if (strEql(command, "cd"))
+    else if (strEql(cmd, "cd"))
     {
         print("Change directory\n");
     }
-    else if (strEql(command, "mkdir"))
+    else if (strEql(cmd, "mkdir"))
     {
         print("Make directory\n");
     }
-    else if (strEql(command, "rmdir"))
+    else if (strEql(cmd, "rmdir"))
     {
         print("Remove directory\n");
     }
-    else if (strEql(command, "touch"))
+    else if (strEql(cmd, "touch"))
     {
         print("Create file\n");
     }
-    else if (strEql(command, "rmfile"))
+    else if (strEql(cmd, "rmfile"))
     {
         print("Delete file\n");
     }
-    else if (strEql(command, "wrtxt"))
+    else if (strEql(cmd, "wrtxt"))
     {
         print("Write text in file\n");
     }
-    else if (strEql(command, "cat"))
+    else if (strEql(cmd, "cat"))
     {
         print("Display file content\n");
     }
-    else if (cmdEql("echo", command))
+    else if (strEql(cmd, "echo"))
     {
-        if (command[4] == ' ' && command[5] == '\"')
+        for (int i = 1; i < argc; i++)
         {
-            uint8 i = 6;
-            while (command[i] != 0 && command[i] != '\"')
-            {
-                printch(command[i]);
-                i++;
-            }
-            if (command[i] == '\"' && command[i + 1] == 0)
-            {
-                print("\n");
-            }
-            else
-            {
-                print("invalid argument\n");
-            }
+            if (i > 1)
+                print(" ");
+            print(argv[i]);
         }
-        else
+        print("\n");
+    }
+    else if (strEql(cmd, "calc"))
+    {
+        char expr[128];
+        int len = 0;
+        for (int i = 1; i < argc; i++)
+            for (int j = 0; argv[i][j] && len < 127; j++)
+                expr[len++] = argv[i][j];
+        expr[len] = 0;
+        int result;
+        if (argc < 2)
         {
             print("invalid argument\n");
         }
-    }
-    else if (cmdEql("calc", command))
-    {
-        if (command[4] == ' ')
+        else if (calculate(expr, &result))
         {
-            string expr = command + 5;
-            int result;
-            if (calculate(expr, &result))
-            {
-                printInt(result);
-                print("\n");
-            }
-            else
-            {
-                print("Error: invalid expression or division by zero\n");
-            }
+            printInt(result);
+            print("\n");
         }
         else
         {
-            print("invalid argument\n");
+            print("Error: invalid expression or division by zero\n");
         }
     }
-    else if (strEql(command, "matrix"))
+    else if (strEql(cmd, "matrix"))
     {
         print("Run Matrix rain\n");
     }
-    else if (cmdEql("color", command))
+    else if (strEql(cmd, "color"))
     {
-        if (command[5] == 0)
+        if (argc < 2)
         {
             print("Usage: color <color_code>\n");
         }
-        else if (strEql(command + 6, "--help"))
+        else if (strEql(argv[1], "--help"))
         {
             uint8 originalTextColor = getTextColor();
             setTextColor(WHITE);
@@ -169,7 +160,7 @@ void handleCommand(string command)
         }
         else
         {
-            uint8 textColor = atoi(command + 6);
+            uint8 textColor = atoi(argv[1]);
 
             if (textColor <= 15)
             {
@@ -182,12 +173,12 @@ void handleCommand(string command)
             }
         }
     }
-    else if (strEql(command, "reboot"))
+    else if (strEql(cmd, "reboot"))
     {
         print("Restarting...\n");
         reboot();
     }
-    else if (strEql(command, "shutdown"))
+    else if (strEql(cmd, "shutdown"))
     {
         print("Shutting down...\n");
         shutdown();
@@ -195,7 +186,7 @@ void handleCommand(string command)
     else
     {
         print("Unknown command: ");
-        print(command);
+        print(cmd);
         print("\n");
     }
 }
