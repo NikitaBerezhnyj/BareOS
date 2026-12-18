@@ -33,6 +33,7 @@ start:
     int 0x13
     jc read_fail
 
+    mov dl, [boot_drive]
     jmp 0x0000:STAGE2_ADDR
 
 no_ext:

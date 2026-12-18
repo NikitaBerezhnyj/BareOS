@@ -80,7 +80,7 @@
   - Do: `source/boot/stage1.asm`, assembled with `nasm -f bin`, exactly 512 bytes ending in `0x55AA`. Set segments and stack, keep the BIOS boot drive from `DL`, check `int 13h` extensions (`AH=41h`), read stage 2 with `AH=42h`, print messages with `int 10h`, print an error and halt on read failure. `build.py` builds `build/boot.img` from stage 1 and a stage 2 placeholder that prints `stage 2` and halts. `python build.py run` still uses `-kernel` for now. Verify by hand with `qemu-system-i386 -drive file=build/boot.img,format=raw` and a VGA dump.
   - Done when: `build/boot.img` shows the stage 2 message in QEMU.
   - Check: `python build.py build`
-- [ ] feat: stage 2 enters protected mode and starts the kernel
+- [x] feat: stage 2 enters protected mode and starts the kernel
   - Do: `source/boot/stage2.asm`. Enable A20 (port `0x92` is enough), load a GDT, load the flat kernel binary from the disk with BIOS reads, switch to protected mode and jump to the kernel. Link the kernel as a flat binary (`ld.lld --oformat binary`); decide whether to link it low or copy it above 1 MiB, and write the choice in docs/PROGRESS.md. The kernel sector count must not be hard-coded: `build.py` pads the kernel to whole sectors and passes the count to stage 2, and the build fails clearly if the kernel is too big for the loader. The kernel entry runs with interrupts off and sets its own stack and GDT. `build.py run` and the smoke test now boot `build/boot.img` as the first IDE drive; the data image stays the second.
   - Done when: the whole smoke test passes when booting from `build/boot.img`.
   - Check: `python tests/smoke.py`
