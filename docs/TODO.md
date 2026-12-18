@@ -25,7 +25,7 @@
   - Do: `*` and `/` bind tighter than `+` and `-`, a leading minus is allowed, no parentheses, division by zero prints an error. `printInt` must handle the minimum int.
   - Done when: `calc 2+3*4` prints `14`, `calc -5+2` prints `-3`, `calc 7/0` prints an error; all in the smoke test.
   - Check: `python tests/smoke.py`
-- [ ] fix: make shutdown power off the machine
+- [x] fix: make shutdown power off the machine
   - Do: write `0x2000` to port `0x604` (QEMU ACPI power-off), keep `cli; hlt` as fallback. The smoke test sends `shutdown` and asserts QEMU exits by itself.
   - Done when: `shutdown` closes QEMU.
   - Check: `python tests/smoke.py`

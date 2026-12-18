@@ -17,9 +17,11 @@ start:
     hlt             ; Halt the CPU
 
 shutdown:
-    cli             ; Clear interrupts
-    ; Optional: Add code here to display a shutdown message (if you have a method to print from ASM)
-    hlt             ; Halt the CPU indefinitely
+    cli
+    mov dx, 0x604
+    mov ax, 0x2000
+    out dx, ax      ; QEMU ACPI power-off
+    hlt
 
 reboot:
     cli             ; Clear interrupts

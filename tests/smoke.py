@@ -104,6 +104,12 @@ def main():
         text = [l for l in lines if l.strip()]
         assert not any("Welcome" in l or "calc" in l or "echo" in l for l in text), "screen not cleared:\n" + "\n".join(lines)
         assert len(text) <= 1, "screen not cleared:\n" + "\n".join(lines)
+
+        mon.type("shutdown\n")
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            raise AssertionError("QEMU did not exit after shutdown")
     finally:
         proc.kill()
         proc.wait()
