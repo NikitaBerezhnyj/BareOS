@@ -12,6 +12,7 @@ global reboot
 
 start:
     cli             ; Clear interrupts
+    mov esp, stack_top
     call main       ; Call the main function in C
     hlt             ; Halt the CPU
 
@@ -25,3 +26,8 @@ reboot:
     mov al, 0xFE
     out 0x64, al    ; Send the reboot command to the keyboard controller
     hlt             ; Halt the CPU just in case
+
+section .bss
+    align 16
+    resb 16384
+stack_top:
