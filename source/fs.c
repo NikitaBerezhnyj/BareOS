@@ -13,7 +13,7 @@ typedef struct
 static Node nodes[FS_MAX_NODES];
 static int cwd;
 
-static const char hell_text[] =
+static const char hello_text[] =
     "Hello, User!\n"
     "I know this system is pretty weak, but thanks for using it anyway.\n"
     "\n"
@@ -265,6 +265,6 @@ void fs_init(void)
     nodes[0].name[0] = 0;
     cwd = 0;
     fs_create_dir("/home");
-    fs_create_file("/home/hell.txt");
-    fs_write("/home/hell.txt", hell_text, sizeof(hell_text) - 1, 0);
+    fs_create_file("/home/hello.txt");
+    fs_write("/home/hello.txt", hello_text, sizeof(hello_text) - 1, 0);
 }

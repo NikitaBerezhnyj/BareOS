@@ -111,7 +111,7 @@ def check_persistence():
         mon.wait_for("$>")
         run_command(mon, "mkdir keep", "/ $>")
         run_command(mon, "echo saved > keep/f", "/ $>")
-        run_command(mon, "rm /home/hell.txt", "/ $>")
+        run_command(mon, "rm /home/hello.txt", "/ $>")
     finally:
         proc.kill()
         proc.wait()
@@ -122,7 +122,7 @@ def check_persistence():
         mon.wait_for("$>")
         run_command(mon, "cat keep/f", "saved")
         lines = run_command(mon, "ls /home", "/ $>")
-        assert not any(l.strip() == "hell.txt" for l in lines), "rm was not persisted"
+        assert not any(l.strip() == "hello.txt" for l in lines), "rm was not persisted"
     finally:
         proc.kill()
         proc.wait()
@@ -136,7 +136,7 @@ def check_persistence():
         mon.wait_for("$>")
         lines = run_command(mon, "ls /", "home/")
         assert not any(l.strip() == "keep/" for l in lines), "corrupt image kept old tree"
-        run_command(mon, "cat /home/hell.txt", "From Nikita Berezhnyj :)")
+        run_command(mon, "cat /home/hello.txt", "From Nikita Berezhnyj :)")
     finally:
         proc.kill()
         proc.wait()
@@ -173,7 +173,7 @@ def main():
         run_command(mon, "pwd", "/work")
         run_command(mon, "touch a.txt", "/work $>")
         run_command(mon, "ls", "a.txt")
-        run_command(mon, "ls /home", "hell.txt")
+        run_command(mon, "ls /home", "hello.txt")
         run_command(mon, "tree /", "work/")
         run_command(mon, "cat nope", "cat: 'nope': No such file or directory")
         run_command(mon, "cd a.txt", "cd: 'a.txt': Not a directory")
