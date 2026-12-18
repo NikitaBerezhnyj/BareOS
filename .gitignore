@@ -1,2 +1,4 @@
 .vscode
 build
+bareos.iso
+bareos/boot/kernel.bin
