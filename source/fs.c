@@ -14,18 +14,15 @@ static Node nodes[FS_MAX_NODES];
 static int cwd;
 
 static const char hello_text[] =
-    "you@bareos\n"
-    "----------\n"
-    "OS:        BareOS i686, btw\n"
-    "Boot:      BIOS, stage 1 (512 B) -> stage 2 -> kernel at 0x10000\n"
-    "Kernel:    flat binary, protected mode, no paging\n"
-    "Shell:     bareos (try help)\n"
-    "Display:   VGA text 80x25, 16 colors\n"
-    "Input:     PS/2 keyboard, IRQ1\n"
-    "FS:        ramfs, 128 nodes, 31-char names, 1024 B per file\n"
-    "Disk:      ATA PIO, 1 MiB, written after every change\n"
-    "Packages:  0\n"
-    "Uptime:    unknown, there is no timer";
+    "bareos\n"
+    "------\n"
+    "OS:       BareOS\n"
+    "Arch:     x86 (32-bit)\n"
+    "Boot:     BIOS, own bootloader\n"
+    "Shell:    bareos\n"
+    "Display:  VGA text, 80x25\n"
+    "Disk:     ATA PIO, 1 MiB\n"
+    "FS:       ramfs, 128 nodes";
 
 static int str_len(const char *s)
 {

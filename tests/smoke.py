@@ -136,7 +136,7 @@ def check_persistence():
         mon.wait_for("$>")
         lines = run_command(mon, "ls /", "home/")
         assert not any(l.strip() == "keep/" for l in lines), "corrupt image kept old tree"
-        run_command(mon, "cat /home/hello.txt", "Uptime:    unknown, there is no timer")
+        run_command(mon, "cat /home/hello.txt", "FS:       ramfs, 128 nodes")
     finally:
         proc.kill()
         proc.wait()
