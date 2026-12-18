@@ -3,6 +3,62 @@
 #include "../include/string.h"
 #include "../include/colors.h"
 #include "../include/utils.h"
+#include "../include/fs.h"
+
+static const char *reason(int err)
+{
+    switch (err)
+    {
+    case FS_ERR_NOT_FOUND:
+        return "No such file or directory";
+    case FS_ERR_EXISTS:
+        return "File exists";
+    case FS_ERR_NOT_DIR:
+        return "Not a directory";
+    case FS_ERR_IS_DIR:
+        return "Is a directory";
+    case FS_ERR_NOT_EMPTY:
+        return "Directory not empty";
+    case FS_ERR_NAME_TOO_LONG:
+        return "File name too long";
+    case FS_ERR_NO_SPACE:
+        return "No space left on device";
+    case FS_ERR_BUSY:
+        return "Device or resource busy";
+    default:
+        return "Error";
+    }
+}
+
+static void fail(const char *cmd, const char *what, const char *operand, int err)
+{
+    print((string)cmd);
+    print(": ");
+    print((string)what);
+    print("'");
+    print((string)operand);
+    print("': ");
+    print((string)reason(err));
+    print("\n");
+}
+
+static void printEntry(int node)
+{
+    print((string)fs_name(node));
+    print(fs_is_dir(node) ? "/\n" : "\n");
+}
+
+static void printTree(int dir, int depth)
+{
+    for (int i = 0, c; (c = fs_child(dir, i)) >= 0; i++)
+    {
+        for (int d = 0; d < depth; d++)
+            print("  ");
+        printEntry(c);
+        if (fs_is_dir(c))
+            printTree(c, depth + 1);
+    }
+}
 
 void handleCommand(string command)
 {
@@ -18,18 +74,17 @@ void handleCommand(string command)
         print("\n");
         print("help     :  Display all commands\n");
         print("clear    :  Clear terminal\n");
-        print("tree     :  Display all directories\n");
-        print("ls       :  Display all files in directory\n");
+        print("tree     :  Display the directory tree\n");
+        print("ls       :  List a directory\n");
         print("cd       :  Change directory\n");
+        print("pwd      :  Print current directory\n");
         print("mkdir    :  Make directory\n");
         print("rmdir    :  Remove directory\n");
         print("touch    :  Create file\n");
-        print("rmfile   :  Delete file\n");
-        print("wrtxt    :  Write text in file\n");
+        print("rm       :  Delete file\n");
         print("cat      :  Display file content\n");
         print("echo     :  Repeat text in quotes\n");
         print("calc     :  Calculate the expression\n");
-        print("matrix   :  Display the matrix for testing all colors\n");
         print("color    :  Set text color\n");
         print("reboot   :  Reboot system\n");
         print("shutdown :  Shutting down system\n");
@@ -41,39 +96,105 @@ void handleCommand(string command)
     }
     else if (strEql(cmd, "tree"))
     {
-        print("Display all directories\n");
+        int node = fs_resolve(argc > 1 ? argv[1] : ".");
+        if (node < 0)
+            fail("tree", "", argv[1], node);
+        else
+        {
+            print(argc > 1 ? argv[1] : ".");
+            print(fs_is_dir(node) ? "/\n" : "\n");
+            printTree(node, 1);
+        }
     }
     else if (strEql(cmd, "ls"))
     {
-        print("Display all files in directory\n");
+        string path = argc > 1 ? argv[1] : ".";
+        int node = fs_resolve(path);
+        if (node < 0)
+            fail("ls", "cannot access ", path, node);
+        else if (!fs_is_dir(node))
+        {
+            print(path);
+            print("\n");
+        }
+        else
+            for (int i = 0, c; (c = fs_child(node, i)) >= 0; i++)
+                printEntry(c);
     }
     else if (strEql(cmd, "cd"))
     {
-        print("Change directory\n");
+        int err = fs_chdir(argc > 1 ? argv[1] : "/");
+        if (err < 0)
+            fail("cd", "", argv[1], err);
+    }
+    else if (strEql(cmd, "pwd"))
+    {
+        char path[FS_NAME_MAX * 8];
+        fs_path(path, sizeof(path));
+        print(path);
+        print("\n");
     }
     else if (strEql(cmd, "mkdir"))
     {
-        print("Make directory\n");
+        for (int i = 1; i < argc; i++)
+        {
+            int err = fs_create_dir(argv[i]);
+            if (err < 0)
+                fail("mkdir", "cannot create directory ", argv[i], err);
+        }
+        if (argc < 2)
+            print("mkdir: missing operand\n");
     }
     else if (strEql(cmd, "rmdir"))
     {
-        print("Remove directory\n");
+        for (int i = 1; i < argc; i++)
+        {
+            int err = fs_remove_dir(argv[i]);
+            if (err < 0)
+                fail("rmdir", "failed to remove ", argv[i], err);
+        }
+        if (argc < 2)
+            print("rmdir: missing operand\n");
     }
     else if (strEql(cmd, "touch"))
     {
-        print("Create file\n");
+        for (int i = 1; i < argc; i++)
+        {
+            int err = fs_create_file(argv[i]);
+            if (err < 0 && err != FS_ERR_EXISTS)
+                fail("touch", "cannot touch ", argv[i], err);
+        }
+        if (argc < 2)
+            print("touch: missing operand\n");
     }
-    else if (strEql(cmd, "rmfile"))
+    else if (strEql(cmd, "rm"))
     {
-        print("Delete file\n");
-    }
-    else if (strEql(cmd, "wrtxt"))
-    {
-        print("Write text in file\n");
+        for (int i = 1; i < argc; i++)
+        {
+            int err = fs_remove_file(argv[i]);
+            if (err < 0)
+                fail("rm", "cannot remove ", argv[i], err);
+        }
+        if (argc < 2)
+            print("rm: missing operand\n");
     }
     else if (strEql(cmd, "cat"))
     {
-        print("Display file content\n");
+        for (int i = 1; i < argc; i++)
+        {
+            char buf[FS_FILE_MAX + 1];
+            int n = fs_read(argv[i], buf, FS_FILE_MAX);
+            if (n < 0)
+            {
+                fail("cat", "", argv[i], n);
+                continue;
+            }
+            buf[n] = 0;
+            print(buf);
+            print("\n");
+        }
+        if (argc < 2)
+            print("cat: missing operand\n");
     }
     else if (strEql(cmd, "echo"))
     {
@@ -107,10 +228,6 @@ void handleCommand(string command)
         {
             print("Error: invalid expression or division by zero\n");
         }
-    }
-    else if (strEql(cmd, "matrix"))
-    {
-        print("Run Matrix rain\n");
     }
     else if (strEql(cmd, "color"))
     {

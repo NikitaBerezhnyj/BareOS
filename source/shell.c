@@ -4,6 +4,7 @@
 #include "../include/string.h"
 #include "../include/command_handler.h"
 #include "../include/keyboard.h"
+#include "../include/fs.h"
 
 void startShell()
 {
@@ -36,7 +37,10 @@ void runShell()
 {
     while (1)
     {
-        print("$> ");
+        char cwd[FS_NAME_MAX * 8];
+        fs_path(cwd, sizeof(cwd));
+        print(cwd);
+        print(" $> ");
         string ch = readStr();
         print("\n");
         handleCommand(ch);

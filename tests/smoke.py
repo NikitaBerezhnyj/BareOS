@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 import build
 
 DUMP = build.OUT / "vga.bin"
-KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "/": "slash", "\n": "ret"}
+KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "/": "slash", ".": "dot", "\n": "ret"}
 
 
 def key(ch):
@@ -94,6 +94,23 @@ def main():
         run_command(mon, "calc -5+2", "-3")
         run_command(mon, "calc -2147483647-1", "-2147483648")
         run_command(mon, "calc 7/0", "Error: invalid expression or division by zero")
+
+        run_command(mon, "mkdir work", "/ $>")
+        run_command(mon, "mkdir work", "mkdir: cannot create directory 'work': File exists")
+        run_command(mon, "cd work", "/work $>")
+        run_command(mon, "pwd", "/work")
+        run_command(mon, "touch a.txt", "/work $>")
+        run_command(mon, "ls", "a.txt")
+        run_command(mon, "ls /home", "hell.txt")
+        run_command(mon, "tree /", "work/")
+        run_command(mon, "cat nope", "cat: 'nope': No such file or directory")
+        run_command(mon, "cd a.txt", "cd: 'a.txt': Not a directory")
+        run_command(mon, "rmdir /work", "rmdir: failed to remove '/work': Directory not empty")
+        run_command(mon, "rm a.txt", "/work $>")
+        run_command(mon, "rm a.txt", "rm: cannot remove 'a.txt': No such file or directory")
+        run_command(mon, "cd ..", "/ $>")
+        run_command(mon, "rmdir work", "/ $>")
+        run_command(mon, "ls work", "ls: cannot access 'work': No such file or directory")
 
         run_command(mon, "color", "Usage: color <color_code>")
         run_command(mon, "color 2", "Text color changed")

@@ -54,7 +54,7 @@
   - Do: split the line into at most 8 arguments on spaces, double quotes group words. Move `echo`, `calc` and `color` onto argv. `echo hello world` prints `hello world` (quotes optional) and `echo "a   b"` keeps the spaces.
   - Done when: the existing commands work with the new parser and the smoke test covers quoting.
   - Check: `python tests/smoke.py`
-- [ ] feat: add ls, cd, pwd, mkdir, rmdir, touch, rm, cat and tree
+- [x] feat: add ls, cd, pwd, mkdir, rmdir, touch, rm, cat and tree
   - Do: wire the commands to the ramfs. `ls` and `tree` take an optional path; directories are shown with a trailing `/`. Errors use `cmd: operand: reason` like UNIX. The prompt shows the current directory, for example `/home $> `. Remove the placeholder commands that these replace.
   - Done when: the smoke test creates a directory, enters it, creates a file, lists, removes everything and checks error messages for missing and existing names.
   - Check: `python tests/smoke.py`
