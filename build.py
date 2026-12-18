@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "build"
 KERNEL = OUT / "bareos.elf"
 ISO = OUT / "bareos.iso"
+DATA = OUT / "data.img"
+DATA_SIZE = 1024 * 1024
 
 EXTRA_DIRS = {
     "clang": [r"C:\Program Files\LLVM\bin"],
@@ -43,12 +45,22 @@ def build():
     run(tool("ld.lld"), "-m", "elf_i386", "-nostdlib", "-T", ROOT / "source/link.ld", "-o", KERNEL, *objs)
 
 
-def qemu_cmd(*extra):
-    return [tool("qemu-system-i386"), "-kernel", KERNEL, *extra]
+def ensure_data_image():
+    OUT.mkdir(exist_ok=True)
+    if not DATA.exists():
+        DATA.write_bytes(bytes(DATA_SIZE))
+
+
+def qemu_cmd(*extra, data=None):
+    cmd = [tool("qemu-system-i386"), "-kernel", KERNEL, *extra]
+    if data is not False:
+        cmd += ["-drive", f"file={data or DATA},format=raw,if=ide,index=1"]
+    return cmd
 
 
 def run_qemu():
     build()
+    ensure_data_image()
     run(*qemu_cmd())
 
 
@@ -63,7 +75,9 @@ def iso():
 
 
 def clean():
-    shutil.rmtree(OUT, ignore_errors=True)
+    for item in OUT.glob("*"):
+        if item != DATA:
+            shutil.rmtree(item) if item.is_dir() else item.unlink()
 
 
 COMMANDS = {"build": build, "run": run_qemu, "iso": iso, "clean": clean}

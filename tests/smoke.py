@@ -70,15 +70,36 @@ def run_command(mon, text, expect):
     return mon.wait_for(expect, exact=True)
 
 
-def main():
-    build.build()
+def boot(data):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     proc = subprocess.Popen(build.qemu_cmd("-display", "none", "-no-reboot",
-                                           "-monitor", f"tcp:127.0.0.1:{port},server,nowait"))
+                                           "-monitor", f"tcp:127.0.0.1:{port},server,nowait", data=data))
+    return proc, Monitor(port)
+
+
+def check_disk():
+    image = build.OUT / "test-data.img"
+    image.write_bytes(bytes(build.DATA_SIZE))
+    for data, expect in ((image, "disk: 2048 sectors"), (False, "disk: not found")):
+        proc, mon = boot(data)
+        try:
+            mon.wait_for(expect)
+            mon.wait_for("$>")
+        finally:
+            proc.kill()
+            proc.wait()
+    image.unlink()
+
+
+def main():
+    build.build()
+    check_disk()
+    image = build.OUT / "test-data.img"
+    image.write_bytes(bytes(build.DATA_SIZE))
+    proc, mon = boot(image)
     try:
-        mon = Monitor(port)
         lines = mon.wait_for("$>")
         assert any("Welcome to BareOS" in l for l in lines), "banner missing"
 

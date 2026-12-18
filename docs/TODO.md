@@ -65,7 +65,7 @@
 
 ## feat: disk persistence
 
-- [ ] feat: add an ATA PIO disk driver and the data image
+- [x] feat: add an ATA PIO disk driver and the data image
   - Do: `source/ata.c`: read and write sectors by LBA28 on the primary bus slave drive (select `0xF0`), polling, detect a missing drive and return an error. At boot print one line, `disk: <N> sectors` or `disk: not found`. `build.py` creates `build/data.img` (1 MiB of zeros) only if it is missing, attaches it with `-drive file=...,format=raw,if=ide,index=1`, and `clean` leaves it in place. The smoke test uses its own fresh image under `build/` so the user's data is never touched; add a parameter to the QEMU command builder for that.
   - Done when: the smoke test sees `disk: 2048 sectors` and a run without a data disk prints `disk: not found` and still boots.
   - Check: `python tests/smoke.py`
