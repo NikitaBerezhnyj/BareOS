@@ -101,9 +101,16 @@ void handleCommand(string command)
         if (command[4] == ' ')
         {
             string expr = command + 5;
-            int result = calculate(expr);
-            printInt(result);
-            print("\n");
+            int result;
+            if (calculate(expr, &result))
+            {
+                printInt(result);
+                print("\n");
+            }
+            else
+            {
+                print("Error: invalid expression or division by zero\n");
+            }
         }
         else
         {

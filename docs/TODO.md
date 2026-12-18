@@ -21,7 +21,7 @@
   - Do: add smoke assertions first. `strlength` must handle the empty string, `strEql` must not store lengths in `uint8`. `color` with no argument must print its usage or an error instead of reading past the string.
   - Done when: `color` alone and `color 2` behave sensibly and the smoke test covers both.
   - Check: `python tests/smoke.py`
-- [ ] fix: calc precedence and integer printing
+- [x] fix: calc precedence and integer printing
   - Do: `*` and `/` bind tighter than `+` and `-`, a leading minus is allowed, no parentheses, division by zero prints an error. `printInt` must handle the minimum int.
   - Done when: `calc 2+3*4` prints `14`, `calc -5+2` prints `-3`, `calc 7/0` prints an error; all in the smoke test.
   - Check: `python tests/smoke.py`

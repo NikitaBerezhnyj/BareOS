@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 import build
 
 DUMP = build.OUT / "vga.bin"
-KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "\n": "ret"}
+KEYS = {" ": "spc", '"': "shift-apostrophe", "+": "shift-equal", "*": "shift-8", "-": "minus", "/": "slash", "\n": "ret"}
 
 
 def key(ch):
@@ -85,6 +85,11 @@ def main():
         run_command(mon, 'echo "hi"', "hi")
 
         run_command(mon, "calc 2+3", "5")
+        run_command(mon, "calc 2+3*4", "14")
+        run_command(mon, "calc 8/2*3-1", "11")
+        run_command(mon, "calc -5+2", "-3")
+        run_command(mon, "calc -2147483647-1", "-2147483648")
+        run_command(mon, "calc 7/0", "Error: invalid expression or division by zero")
 
         run_command(mon, "color", "Usage: color <color_code>")
         run_command(mon, "color 2", "Text color changed")
