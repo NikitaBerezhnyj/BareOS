@@ -1,6 +1,7 @@
 import socket
 import subprocess
 import sys
+sys.dont_write_bytecode = True
 import time
 from pathlib import Path
 

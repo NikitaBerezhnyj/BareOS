@@ -2,7 +2,7 @@
 
 ## test: QEMU smoke test
 
-- [ ] test: add headless QEMU smoke test
+- [x] test: add headless QEMU smoke test
   - Do: make `build.py` build the QEMU command line in one function used by both `run` and the test, so later boot changes need no test changes. Add `tests/smoke.py` (stdlib only): build, start QEMU with `-display none -no-reboot` and a monitor on a localhost TCP port (not stdio), poll the VGA text buffer (`pmemsave 0xb8000 4000`) until the `$>` prompt shows or a timeout passes, type commands with `sendkey` (map letters, digits, space, shift, `"`, `+`, `*`, minus, enter), assert on screen text. Always kill QEMU by PID in `finally`; exit non-zero on any failure; keep temp files in `build/`.
   - Do: cover the current behaviour: banner `Welcome to BareOS`, `echo "hi"` prints `hi`, `calc 2+3` prints `5`, `clear` empties the screen.
   - Done when: `python tests/smoke.py` passes on this machine in well under a minute and fails if the kernel is broken.
