@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+#define INPUT_MAX 128
+
 uint8 getAsciiCode(uint8 scanCode, uint8 shiftPressed);
 string readStr();
 

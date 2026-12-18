@@ -13,7 +13,6 @@ uint8 getTextColor();
 void clearLine(uint8 from, uint8 to);
 void updateCursor();
 void displayCursor();
-void moveCursor(int8 offset);
 void clearScreen();
 void scrollUp(uint8 lineNumber);
 void newLineCheck();
