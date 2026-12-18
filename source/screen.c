@@ -51,15 +51,6 @@ void displayCursor()
     vidmem[(cursorY * sw + cursorX) * sd + 1] = textColor;
 }
 
-void moveCursor(int8 offset)
-{
-    uint16 position = cursorY * sw + cursorX;
-    position += offset;
-    cursorX = position % sw;
-    cursorY = position / sw;
-    updateCursor();
-}
-
 void clearScreen()
 {
     clearLine(0, sh - 1);

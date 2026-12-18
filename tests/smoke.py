@@ -55,6 +55,20 @@ class Monitor:
             self.command(f"sendkey {key(ch)}")
             time.sleep(0.03)
 
+    def press(self, name, times=1):
+        for _ in range(times):
+            self.command(f"sendkey {name}")
+            time.sleep(0.03)
+
+    def wait_for_input(self, text, timeout=15):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            lines = [l.strip() for l in self.screen() if l.strip()]
+            if lines and lines[-1] == text:
+                return
+            time.sleep(0.2)
+        raise AssertionError(f"timeout waiting for input line {text!r}; last line: {lines[-1] if lines else None!r}")
+
     def wait_for(self, text, timeout=15, exact=False):
         deadline = time.time() + timeout
         while time.time() < deadline:
@@ -188,6 +202,24 @@ def main():
         for name in ("help", "clear", "tree", "ls", "cd", "pwd", "mkdir", "rmdir", "touch", "rm", "cat", "echo", "calc", "color", "reboot", "poweroff"):
             assert any(l.startswith(name + " ") and " :  " in l for l in lines), f"help misses {name}"
         assert not any(w in l for l in lines for w in ("matrix", "wrtxt", "rmfile", "shutdown")), "help lists a removed command"
+
+        mon.type('echo "hell"')
+        mon.press("left")
+        mon.type("o")
+        mon.wait_for_input('/ $> echo "hello"')
+        mon.press("ret")
+        mon.wait_for("hello", exact=True)
+        mon.type("echo abcd")
+        mon.press("left", 2)
+        mon.press("backspace")
+        mon.wait_for_input("/ $> echo acd")
+        mon.press("delete")
+        mon.wait_for_input("/ $> echo ad")
+        mon.press("right")
+        mon.type("e")
+        mon.wait_for_input("/ $> echo ade")
+        mon.press("ret")
+        mon.wait_for("ade", exact=True)
 
         run_command(mon, "color", "Usage: color <color_code>")
         run_command(mon, "color 2", "Text color changed")

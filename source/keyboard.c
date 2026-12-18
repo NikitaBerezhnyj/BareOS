@@ -338,97 +338,86 @@ static uint8 readScanCode()
     return scanCode;
 }
 
+#define SCREEN_CELLS ((sh - 1) * sw)
+
+static char line[INPUT_MAX];
+
+static void draw(uint16 start, uint8 len, uint8 erase, uint8 cursor)
+{
+    string vidmem = (string)0xb8000;
+    for (uint8 k = 0; k < len + erase; k++)
+    {
+        vidmem[(start + k) * sd] = k < len ? line[k] : ' ';
+        vidmem[(start + k) * sd + 1] = textColor;
+    }
+    cursorX = (start + cursor) % sw;
+    cursorY = (start + cursor) / sw;
+    updateCursor();
+}
+
 string readStr()
 {
-    char buff;
-    string buffstr;
-    uint8 i = 0;
-    uint8 reading = 1;
-    uint8 shiftPressed = 0; // Прапорець для натиснутої клавіші Shift
+    uint16 start = cursorY * sw + cursorX;
+    uint8 limit = SCREEN_CELLS - 1 - start < INPUT_MAX - 1 ? SCREEN_CELLS - 1 - start : INPUT_MAX - 1;
+    uint8 len = 0, pos = 0, shiftPressed = 0;
+    line[0] = 0;
 
-    // Очистити буфер перед зчитуванням
-    buffstr[0] = 0;
-
-    while (reading)
+    while (1)
     {
+        uint8 scanCode = readScanCode();
+        switch (scanCode)
         {
-            uint8 scanCode = readScanCode();
-            switch (scanCode)
+        case 42:
+        case 54:
+            shiftPressed = 1;
+            break;
+        case 170:
+        case 182:
+            shiftPressed = 0;
+            break;
+        case 28:
+            draw(start, len, 0, len);
+            return line;
+        case 14:
+            if (pos > 0)
             {
-            case 42: // Left Shift
-            case 54: // Right Shift
-                shiftPressed = 1;
-                break;
-            case 170: // Left Shift released
-            case 182: // Right Shift released
-                shiftPressed = 0;
-                break;
-            case 28: // Enter
-                i++;
-                reading = 0;
-                break;
-            case 14: // Backspace
-                if (i > 0)
-                {
-                    printch('\b');
-                    i--;
-                    buffstr[i] = 0;
-                    // shiftStringLeft(buffstr, i);
-                }
-                break;
-            case 83: // Delete
-                // Реалізуйте функціонал видалення символу після курсору
-                if (buffstr[i] != 0)
-                {
-                    uint8 j = i;
-                    while (buffstr[j] != 0)
-                    {
-                        buffstr[j] = buffstr[j + 1];
-                        j++;
-                    }
-                    print(buffstr + i); // Перемалювати строку після курсору
-                    printch(' ');       // Затираємо останній символ
-                    uint8 len = strlength(buffstr + i) + 1;
-                    for (uint8 k = 0; k < len; k++)
-                    {
-                        printch('\b'); // Повертаємо курсор назад
-                    }
-                }
-                break;
-            case 75: // Left arrow
-                if (i > 0)
-                {
-                    i--;
-                    moveCursor(-1);
-                }
-                break;
-            case 77: // Right arrow
-                if (buffstr[i] != 0)
-                {
-                    i++;
-                    moveCursor(1);
-                }
-                break;
-            case 72: // Up arrow
-                // Обробка дії при натисканні стрілки вверх
-                break;
-            case 80: // Down arrow
-                // Обробка дії при натисканні стрілки вниз
-                break;
-            default:
+                for (uint8 k = pos; k <= len; k++)
+                    line[k - 1] = line[k];
+                pos--;
+                len--;
+                draw(start, len, 1, pos);
+            }
+            break;
+        case 83:
+            if (pos < len)
             {
-                uint8 asciiCode = getAsciiCode(scanCode, shiftPressed);
-                if (asciiCode != 0)
-                {
-                    printch(asciiCode);
-                    buffstr[i] = asciiCode;
-                    i++;
-                }
-                break;
+                for (uint8 k = pos + 1; k <= len; k++)
+                    line[k - 1] = line[k];
+                len--;
+                draw(start, len, 1, pos);
             }
+            break;
+        case 75:
+            if (pos > 0)
+                draw(start, len, 0, --pos);
+            break;
+        case 77:
+            if (pos < len)
+                draw(start, len, 0, ++pos);
+            break;
+        default:
+        {
+            uint8 asciiCode = getAsciiCode(scanCode, shiftPressed);
+            if (asciiCode != 0 && len < limit)
+            {
+                for (uint8 k = len + 1; k > pos; k--)
+                    line[k] = line[k - 1];
+                line[pos++] = asciiCode;
+                len++;
+                draw(start, len, 0, pos);
             }
+            break;
+        }
         }
     }
-    buffstr[i - 1] = 0;
-    return buffstr;
 }
